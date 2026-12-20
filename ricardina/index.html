@@ -515,6 +515,10 @@ const SFX={
   ouch(){tone(220,.18,{type:'sawtooth',v:.12,glide:110});tone(185,.3,{type:'sawtooth',v:.1,at:.14,glide:82});noise(.25,{v:.35,f:700})},
   moon(){[392,523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>tone(f,.5,{type:'triangle',v:.12,at:i*.09}));noise(.6,{v:.2,f:5000,at:.5})},
   livrou(){tone(784,.12,{v:.08});tone(1046.5,.22,{v:.08,at:.1});choir([mf(72),mf(76),mf(79)],.15,1.3,.035)},
+  titanic(){const a=ac();if(!a||muted||hushed())return;const t=a.currentTime;
+    [[73.4,0],[110,0],[73.4,1.9],[110,1.9]].forEach(([f,at])=>{const o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type=o2.type='sawtooth';o.frequency.setValueAtTime(f,t+at);o.frequency.linearRampToValueAtTime(f*.97,t+at+1.6);o2.frequency.value=f*1.006;lp.type='lowpass';lp.frequency.value=420;g.gain.setValueAtTime(0,t+at);g.gain.linearRampToValueAtTime(.16,t+at+.18);g.gain.setValueAtTime(.16,t+at+1.3);g.gain.linearRampToValueAtTime(.0001,t+at+1.7);o.connect(lp);o2.connect(lp);lp.connect(g).connect(a.destination);o.start(t+at);o2.start(t+at);o.stop(t+at+1.8);o2.stop(t+at+1.8)});
+    noise(2.2,{v:.35,f:300,f2:60,q:3,at:3.6});horn(196,2.2,{v:.08,at:3.7,glide:98});
+    for(let i=0;i<14;i++){const f=300+Math.random()*500;tone(f,.09,{v:.05,at:4.3+i*.12+Math.random()*.08,glide:f*2.2})}},
   heaven(){choir([mf(60),mf(64),mf(67),mf(72)],0,2.4,.05);tone(2093,.9,{v:.03,at:.2});tone(2637,.9,{v:.025,at:.45})},
   aleluia(){const a=ac();if(!a||muted)return;const t=a.currentTime,q=.5;[[60,64,67],[65,69,72],[67,71,74],[72,76,79]].forEach((c,i)=>{c.forEach(n=>organ(mf(n-12),t+i*q*1.4,i===3?2.6:q*1.4-.05,.04));choir(c.map(mf),i*q*1.4,i===3?2.6:q*1.4,.045)})},
   seals(){[0,.25,.5,.75,1,1.25].forEach((x,i)=>tone(600+i%2*180,.09,{type:'triangle',v:.06,at:x,glide:900+i%2*200}));choir([mf(67),mf(71),mf(74)],1.6,1.4,.03)},
@@ -680,7 +684,7 @@ function sounds(){
   if(done&&!g.over){if(g.hand===1&&g.tricks<=1)sealsMid=false;if(!sealsMid&&g.tricks>=3&&g.tricks<=8&&(Math.random()<.12||(g.hand>=2&&g.tricks===6))){sealsMid=true;setTimeout(()=>seals(true),2600)}}
   if(done){const L=g.last,q=L.t.some(x=>x.c===QC),qBy=(L.t.find(x=>x.c===QC)||{}).s,qLast=added.some(x=>x.c===QC);
     setTimeout(()=>{
-      if(q){SFX.boom();setTimeout(SFX.sad,350);setTimeout(SFX.heaven,2600);if(L.w===m)buzz([120,80,200])}
+      if(q&&qBy===L.w){SFX.boom();setTimeout(SFX.titanic,300);setTimeout(()=>toast('🚢 Afundou-se com a dama!'),400);setTimeout(SFX.heaven,6400);if(L.w===m)buzz([300,100,300,100,600])}else if(q){SFX.boom();setTimeout(SFX.sad,350);setTimeout(SFX.heaven,2600);if(L.w===m)buzz([120,80,200])}
       else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},q&&qLast?1500:800)}
   if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.livrou();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
   if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);SFX.livrou();setTimeout(()=>d.remove(),2200)},900);
