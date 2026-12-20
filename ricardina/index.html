@@ -404,6 +404,7 @@ html,body{forced-color-adjust:none}
 .trav{position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:40;pointer-events:none;text-align:center;animation:lv 2.6s cubic-bezier(.2,.9,.3,1.2) both}
 .trav .tt{font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:54px;line-height:1;color:#1b1300;background:linear-gradient(135deg,#ffe27a,#FCB131 55%,#d98c00);padding:8px 26px;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 50px rgba(252,177,49,.7),0 16px 40px rgba(0,0,0,.5);white-space:nowrap}
 .trav .ts{display:inline-block;margin-top:10px;font-family:var(--sport);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.55);padding:4px 14px;border-radius:999px;white-space:nowrap}
+.still,.still *{animation:none!important}
 </style>
 </head>
 <body>
@@ -852,11 +853,13 @@ function renderGame(){
       else if(fl)stat+=' <small>· não tens '+NAMES[st(g.trick[0].c)]+', deita o que quiseres</small>'}
     else stat='Vez de '+nm(g.turn)}
   else stat=g.over?'Fim da partida':'Fim da ronda';
+  const shOld=document.querySelector('#app .sheet'),shTop=shOld?shOld.scrollTop:0,shKey=shOld?shOld.querySelector('h2')?.textContent:null;
   $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Ronda '+g.hand+' · até '+g.target+' pontos')}
   <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft"><div class="mt ${!holding&&g.phase==='play'&&g.turn===m?'turn':''} ${mb===m?'moon':''}"><div class="ring">${avatar(s[m],m)}<span class="bm">${bomb(g.scores[m]/g.target)}</span>${m===g.dealer?'<small class="dl">dás</small>':''}</div><div class="mtx"><div class="nm">Tu</div>${!W[m]&&g.tricks>=6&&g.phase==='play'?'<div class="lv warn">Ainda não livraste! +10</div>':`<div class="lv ${W[m]?'ok':''}">${W[m]?'✓ livraste':'por livrar'}</div>`}</div><div class="sc2"><div class="c r ${g.taken[m]?'hot':''}"><b>${g.taken[m]?'+'+g.taken[m]:'0'}</b><small>ronda</small></div><div class="c"><b>${g.scores[m]}</b><small>total</small></div></div></div>${boomAt===m?burst():''}</div>`:''}</div>
   ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Mãos (${(g.log||[g.last]).length})</button>`:''}</div>
   <div class="hand ${dealing?'dealing':''}" id="hand">${myH.map((c,k)=>{const a=(k-(n-1)/2)*2.2,y=Math.abs(k-(n-1)/2)**2*.9,can=ok.includes(c);return `<div class="w" style="--d:${(k*.29+.1).toFixed(2)}s">${cardHTML(c,mine?(can?'ok':(tips?'no':'nok')):'',`style="--a:${a}deg;--y:${y}px" ${mine?'tabindex="0" role="button"':''}`)}</div>`}).join('')}</div>
   ${g.phase==='sum'&&!holding?summary(g,s,m):sheet==='score'?scoreSheet(g,s):sheet==='last'&&g.last?lastSheet(g,s,m,nm):''}`;
+  {const sh=document.querySelector('#app .sheet');if(sh&&shKey!=null&&sh.querySelector('h2')?.textContent===shKey){sh.classList.add('still');sh.parentElement.classList.add('still');sh.scrollTop=shTop}}
   if(boomAt>=0)burstShown=g.last.id;
   if(g.over&&g.phase==='sum'&&!holding&&sealsFor!==room.rev){sealsFor=room.rev;setTimeout(seals,900)}
   bindNav();
