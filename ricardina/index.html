@@ -193,15 +193,16 @@ const HAND=10,BOTS=['Zé','Rosa','Tó','Lena','Quim','Fátima'];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 const PW={14:10,7:9,13:8,11:7,12:6,6:5,5:4,4:3,3:2,2:1},pw=c=>PW[rk(c)];
 function sortH(h){return h.sort((a,b)=>ORD.indexOf(st(a))-ORD.indexOf(st(b))||pw(b)-pw(a))}
-function legal(h,t,broken){
-  if(!t.length){if(!broken){const n=h.filter(c=>st(c)!=='H');if(n.length)return n}return h.slice()}
-  const L=st(t[0].c),f=h.filter(c=>st(c)===L);return f.length?f:h.slice()}
+function legal(h,t,first){
+  if(t.length){const L=st(t[0].c),f=h.filter(c=>st(c)===L);if(f.length)return f}
+  if(first){const n=h.filter(c=>st(c)!=='H');if(n.length)return n}
+  return h.slice()}
 function winIdx(t){const L=st(t[0].c);let b=0;t.forEach((x,i)=>{if(st(x.c)===L&&pw(x.c)>pw(t[b].c))b=i});return b}
 function deal(g){const d=[];for(const s of ORD)for(let r=2;r<=14;r++)if(r<8||r>10)d.push(s+r);shuffle(d);g.hands=[0,1,2,3].map(i=>sortH(d.slice(i*HAND,i*HAND+HAND)));g.trick=[];g.taken=[0,0,0,0];g.tricks=0;g.turn=(g.dealer+1)%4;g.phase='play';g.last=null;g.broken=false;g.won=[0,0,0,0];g.notes=null}
 function newGame(target){const g={scores:[0,0,0,0],dealer:Math.random()*4|0,hand:1,hist:[],target,over:false};deal(g);return g}
 function play(g,s,c){
   if(!g||g.phase!=='play'||g.turn!==s)return false;
-  const h=g.hands[s];if(!legal(h,g.trick,g.broken).includes(c))return false;
+  const h=g.hands[s];if(!legal(h,g.trick,g.tricks===0).includes(c))return false;
   h.splice(h.indexOf(c),1);g.trick.push({s,c});if(st(c)==='H')g.broken=true;
   if(g.trick.length<4){g.turn=(s+1)%4;return true}
   const w=g.trick[winIdx(g.trick)].s,p=g.trick.reduce((a,x)=>a+pt(x.c),0);
@@ -214,7 +215,7 @@ function play(g,s,c){
   return true}
 function nextHand(g){if(!g||g.phase!=='sum'||g.over)return false;g.dealer=(g.dealer+1)%4;g.hand++;deal(g);return true}
 function bot(g,s){
-  const h=g.hands[s],L=legal(h,g.trick,g.broken),asc=(a,b)=>pw(a)-pw(b),desc=(a,b)=>pw(b)-pw(a);
+  const h=g.hands[s],L=legal(h,g.trick,g.tricks===0),asc=(a,b)=>pw(a)-pw(b),desc=(a,b)=>pw(b)-pw(a);
   if(L.length===1)return L[0];
   const nq=L.filter(c=>c!==QC).sort(asc),t=g.trick;
   if(!t.length){let o=nq.filter(c=>st(c)!=='H');if(h.includes(QC)){const o2=o.filter(c=>st(c)!=='C');if(o2.length)o=o2}if(!o.length)o=nq.length?nq:L;return o.slice().sort(asc)[0]}
@@ -368,7 +369,6 @@ function sounds(){
   if(!g||!p)return;
   const m=mySeat();
   if(g.trick.length>p.trick.length||(g.last&&g.last.id!==p.last?.id)){SFX.card()}
-  if(g.broken&&!p.broken&&g.phase==='play')setTimeout(()=>toast('♥ Copas abertas! Já se pode sair a copas'),600);
   if(g.last&&g.last.id!==p.last?.id){
     setTimeout(()=>{const L=g.last,q=L.t.some(x=>x.c===QC);if(q){SFX.queen();if(L.w===m)buzz([80,60,120])}else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},700)}
   if(g.phase==='play'&&g.turn===m&&(p.turn!==m||p.phase!=='play')){setTimeout(()=>{SFX.turn();buzz(20)},g.trick.length?500:4500)}
@@ -402,7 +402,7 @@ function renderHome(){
     <li>Ordem das cartas: <b>A, 7, K, J, Q, 6, 5, 4, 3, 2</b>.</li>
     <li>É obrigatório <b>assistir ao naipe</b>. Leva a vaza a carta mais alta do naipe que saiu.</li>
     <li><b>Copas não cortam</b>: não são trunfo. Se não tens o naipe, podes deitar copas (ou a dama de paus) para dar pontos a quem leva.</li>
-    <li><b>Não se pode sair a copas</b> enquanto ninguém tiver deitado copas, a não ser que só tenhas copas.</li>
+    <li>Na <b>primeira vaza</b> de cada mão <b>não se jogam copas</b> (nem a sair, nem a deitar), a não ser que só tenhas copas. Depois, copas à vontade.</li>
     <li>Quem leva a vaza joga primeiro a seguir. A saída da mão roda pela mesa.</li>
     <li>Se não fizeres <b>nenhuma vaza</b> na mão, levas <b>+10</b>.</li>
     <li><b>Fazer tudo</b> (todas as copas e a dama de paus): ficas com 0 e cada adversário leva <b>+20</b>.</li>
@@ -462,13 +462,14 @@ function renderGame(){
   const seat=i=>{const x=s[i],turn=!holding&&g.phase==='play'&&g.turn===i,off=!x.bot&&!alive(x.id);
     return `<div class="seat s-${pos(i)} ${turn?'turn':''} ${off?'off':''}"><div class="ring">${avatar(x,i)}</div><div class="tx"><div class="nm">${nm(i)}${off?' · saiu':''}</div><div class="pts"><b>${g.scores[i]}</b> pts${g.taken[i]?` · <i>+${g.taken[i]}</i>`:''}${i===g.dealer?' · dá':''}</div></div></div>`};
   const tcard=(x,k)=>`<div class="tc t-${pos(x.s)}${k===wi?' win':wi>=0?' lose':''}${fresh.includes(x.c)?' in':''}">${cardHTML(x.c)}${k===wi&&g.last.p?`<span class="float ${g.last.t.some(y=>y.c===QC)?'q':''}">+${g.last.p}</span>`:''}</div>`;
-  const myH=m>=0?g.hands[m]:[],mine=!holding&&g.phase==='play'&&g.turn===m,ok=mine?legal(myH,g.trick,g.broken):[],n=myH.length;
+  const myH=m>=0?g.hands[m]:[],mine=!holding&&g.phase==='play'&&g.turn===m,ok=mine?legal(myH,g.trick,g.tricks===0):[],n=myH.length;
   let stat='',cls='';
   if(holding){const L=g.last;stat=(L.w===m?'Levas tu':nm(L.w)+' leva')+' a vaza'+(L.p?` <small>· +${L.p} ${L.p===1?'ponto':'pontos'}</small>`:' <small>· sem pontos</small>');cls=L.p?'won':''}
   else if(g.phase==='play'){
     if(mine){cls='me';stat='A tua vez';
-      if(!g.trick.length&&!g.broken&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· ainda não podes sair a copas</small>';
-      else if(g.trick.length&&!myH.some(c=>st(c)===st(g.trick[0].c)))stat+=' <small>· não tens '+NAMES[st(g.trick[0].c)]+', deita o que quiseres</small>'}
+      const fl=g.trick.length&&!myH.some(c=>st(c)===st(g.trick[0].c));
+      if(g.tricks===0&&(!g.trick.length||fl)&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· 1.ª vaza: sem copas</small>';
+      else if(fl)stat+=' <small>· não tens '+NAMES[st(g.trick[0].c)]+', deita o que quiseres</small>'}
     else stat='Vez de '+nm(g.turn)}
   else stat=g.over?'Fim da partida':'Fim da mão';
   $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Mão '+g.hand+' · até '+g.target+' pontos')}
