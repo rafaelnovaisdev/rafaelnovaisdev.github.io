@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#06261a">
+<meta name="color-scheme" content="dark">
+<meta name="darkreader-lock">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -277,6 +279,35 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 .vrow{padding:10px 0;border-bottom:.5px solid var(--line)}
 .vh{font-size:14px;color:var(--ink2);margin-bottom:6px}.vh b{color:#fff;font-family:var(--sport);font-style:italic;font-size:17px}.vh i{font-style:normal;color:#ff8a80;font-weight:700}
 .vrow .lastv{justify-content:flex-start;gap:8px;margin:0}.vrow .lastv .card{--w:52px}.vrow .who{font-size:11px;margin-top:3px}
+
+.lobbyhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 4px 0}
+.lobbyhead .code{font-size:60px}
+.rdy{color:#5fe08a;font-weight:600}.nrdy{color:#ffb340;font-weight:600}
+.sc2{font-family:var(--sport);font-style:italic;font-size:20px}
+.lastres .rowi{min-height:44px}
+
+.livrou{position:fixed;z-index:35;translate:-50% 0;pointer-events:none;font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:22px;color:#fff;background:linear-gradient(135deg,#00c864,#00873f);padding:3px 14px;border-radius:12px;box-shadow:0 8px 22px rgba(0,166,81,.5);animation:lv 2.2s var(--ease) both;white-space:nowrap}
+
+@media (orientation:landscape) and (max-height:600px){
+ #app.game{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:14px;height:100vh;height:100dvh;padding:calc(var(--sat) + 4px) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));overflow:hidden}
+ #app.game .nav{grid-column:1/-1;margin:calc(-1*(var(--sat) + 4px)) -12px 0;padding-top:calc(var(--sat) + 4px);padding-bottom:4px}
+ #app.game .ib{width:36px;height:36px}
+ #app.game .felt{grid-column:1;grid-row:2/5;height:auto;min-height:0;margin:6px 0 0;border-radius:24px}
+ #app.game .alert{grid-column:2;grid-row:2;font-size:15px;padding:6px 10px;margin-top:8px}
+ #app.game .bar{grid-column:2;grid-row:3;margin-top:8px}
+ #app.game .hand{grid-column:2;grid-row:4;align-self:center;padding:8px 2px;--cw:min(72px,calc((44vw - 30px)/5.2))}
+ #app.game .tc{top:calc(50% + 24px)}
+ #app.game .tc .card{--w:clamp(44px,13vh,62px)}
+ #app.game .seat.s-l,#app.game .seat.s-r{top:10px;translate:none}#app.game .seat.s-t{top:10px}
+ #app.game .seat .av{width:30px;height:30px;font-size:13px}
+ #app.game .ft{bottom:6px;font-size:12px}
+ .sheet{max-height:96vh}
+}
+
+:root{color-scheme:only dark}
+html,body{forced-color-adjust:none}
+.card{forced-color-adjust:none;color-scheme:only light}
+@media (inverted-colors:inverted){html{filter:invert(1) hue-rotate(180deg)}}
 </style>
 </head>
 <body>
@@ -328,7 +359,7 @@ function play(g,s,c){
   if(g.tricks===HAND){
     const add=g.taken.slice(),notes=['','','',''],moon=g.taken.indexOf(20);
     if(moon>=0){for(let i=0;i<4;i++){add[i]=i===moon?0:20;notes[i]=i===moon?'Fez tudo!':'+20 (fez tudo)'}}
-    for(let i=0;i<4;i++)if(!g.won[i]){add[i]+=10;notes[i]=(notes[i]?notes[i]+' · ':'')+'sem vazas +10'}
+    for(let i=0;i<4;i++)if(!g.won[i]){add[i]+=10;notes[i]=(notes[i]?notes[i]+' · ':'')+'sem mãos +10'}
     g.notes=notes;g.scores=g.scores.map((x,i)=>x+add[i]);g.hist.push(add);g.phase='sum';if(Math.max(...g.scores)>=g.target)g.over=true}
   return true}
 function moonBy(g){if(!g||g.phase!=='play')return -1;const h=[0,1,2,3].filter(i=>g.taken[i]>0);return h.length===1&&g.taken[h[0]]>=12?h[0]:-1}
@@ -401,8 +432,9 @@ const IC={music:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9 17.5V6
 let AC=null,muted=ls.get('ric-mute')==='1';
 function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
 addEventListener('pointerdown',ac,{passive:true});
-function tone(f,d,{type='sine',v=.18,at=0,glide=0}={}){const a=ac();if(!a||muted)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(glide)o.frequency.exponentialRampToValueAtTime(glide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-function noise(d,{v=.25,f=2400,at=0,f2=0,q=.9}={}){const a=ac();if(!a||muted)return;const t=a.currentTime+at,n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(f2?Math.sin(Math.PI*i/n):(1-i/n)**3);const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.setValueAtTime(f,t);if(f2)bp.frequency.exponentialRampToValueAtTime(f2,t+d);bp.Q.value=q;g.gain.value=v;s.connect(bp).connect(g).connect(a.destination);s.start(t)}
+let hushUntil=0;const hushed=()=>Date.now()<hushUntil;
+function tone(f,d,{type='sine',v=.18,at=0,glide=0}={}){const a=ac();if(!a||muted||hushed())return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(glide)o.frequency.exponentialRampToValueAtTime(glide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(d,{v=.25,f=2400,at=0,f2=0,q=.9}={}){const a=ac();if(!a||muted||hushed())return;const t=a.currentTime+at,n=a.sampleRate*d|0,b=a.createBuffer(1,n,a.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*(f2?Math.sin(Math.PI*i/n):(1-i/n)**3);const s=a.createBufferSource(),bp=a.createBiquadFilter(),g=a.createGain();s.buffer=b;bp.type='bandpass';bp.frequency.setValueAtTime(f,t);if(f2)bp.frequency.exponentialRampToValueAtTime(f2,t+d);bp.Q.value=q;g.gain.value=v;s.connect(bp).connect(g).connect(a.destination);s.start(t)}
 function horn(f,d,{at=0,v=.16,vib=0,glide=0}={}){const a=ac();if(!a||muted)return;const t=a.currentTime+at,o=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.setValueAtTime(f,t);if(glide)o.frequency.linearRampToValueAtTime(glide,t+d);
   if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=5.5;lg.gain.value=vib;l.connect(lg).connect(o.frequency);l.start(t);l.stop(t+d+.05)}
   lp.type='lowpass';lp.frequency.setValueAtTime(700,t);lp.frequency.linearRampToValueAtTime(1500,t+.08);lp.frequency.linearRampToValueAtTime(600,t+d);
@@ -442,12 +474,14 @@ function musTick(){const a=AC;if(!a||!MUS.bus)return;const lvl=TEN.lvl||0,sp=60/
     if(k%4===2&&Math.random()<.55)mnote(mf(ch[(k>>2)%3]+12+(lvl>.6?12:0)),t,sp*2,'sine',.022);
     MUS.next+=sp;MUS.step++}
   MUS.lp.frequency.setTargetAtTime(1200+lvl*3000,a.currentTime,.6)}
-function musicStart(){const a=ac();if(!a||MUS.timer||!musicOn||muted)return;MUS.bus=a.createGain();MUS.bus.gain.value=0;MUS.bus.gain.setTargetAtTime(.55,a.currentTime,1.5);MUS.lp=a.createBiquadFilter();MUS.lp.type='lowpass';MUS.lp.frequency.value=1200;MUS.bus.connect(MUS.lp).connect(a.destination);MUS.next=a.currentTime+.1;MUS.step=0;MUS.timer=setInterval(musTick,30)}
+function musicStart(){const a=ac();if(!a||MUS.timer||!musicOn||muted)return;MUS.bus=a.createGain();MUS.bus.gain.value=0;MUS.bus.gain.setTargetAtTime(.55,a.currentTime+(hushed()?(hushUntil-Date.now())/1000:0),1.5);MUS.lp=a.createBiquadFilter();MUS.lp.type='lowpass';MUS.lp.frequency.value=1200;MUS.bus.connect(MUS.lp).connect(a.destination);MUS.next=a.currentTime+.1;MUS.step=0;MUS.timer=setInterval(musTick,30)}
 function musicStop(){if(!MUS.timer)return;clearInterval(MUS.timer);MUS.timer=null;const a=AC,b=MUS.bus,l=MUS.lp;MUS.bus=null;b.gain.setTargetAtTime(0,a.currentTime,.3);setTimeout(()=>{try{b.disconnect();l.disconnect()}catch(e){}},1500)}
 function organ(f,t,d,v){const a=AC;[1,2,3,4,6].forEach((h,i)=>{const o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=f*h;const vv=v*[1,.5,.3,.18,.08][i];g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vv,t+.12);g.gain.setValueAtTime(vv,t+d-.15);g.gain.linearRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.05)})}
 function chant(){const a=ac();if(!a||muted)return;const t0=a.currentTime+.05,q=.42;
-  if(MUS.bus){MUS.bus.gain.setTargetAtTime(.08,t0,.2);MUS.bus.gain.setTargetAtTime(.55,t0+4.2,.8)}
-  organ(mf(50),t0,4.1,.05);organ(mf(57),t0,4.1,.035);
+  hushUntil=Date.now()+5400;const te=t0+5.2;
+  if(MUS.bus){const g=MUS.bus.gain;g.cancelScheduledValues(a.currentTime);g.setTargetAtTime(0,a.currentTime,.05);g.setTargetAtTime(.55,te,1)}
+  if(TEN.nodes){const g=TEN.nodes.g.gain;g.cancelScheduledValues(a.currentTime);g.setTargetAtTime(0,a.currentTime,.05);g.setTargetAtTime(.015+TEN.lvl*.06,te,1)}
+  organ(mf(50),t0,4.9,.05);organ(mf(57),t0,4.9,.035);
   [[62,1],[62,1],[60,1],[62,1],[64,1],[65,2],[64,1],[62,3]].reduce((t,[n,l])=>{organ(mf(n),t,l*q-.03,.06);return t+l*q},t0)}
 function musicSync(){if(musicOn&&!muted)musicStart();else musicStop()}
 addEventListener('pointerdown',()=>{if(musicOn&&!muted&&!MUS.timer)setTimeout(musicStart,50)},{passive:true});
@@ -457,7 +491,7 @@ function tensionSet(lvl){
   if(lvl==null||muted||!a){if(TEN.nodes&&a){const n=TEN.nodes,t=a.currentTime;n.g.gain.cancelScheduledValues(t);n.g.gain.setTargetAtTime(0,t,.25);setTimeout(()=>{try{n.o1.stop();n.o2.stop()}catch(e){}},1500)}TEN.nodes=null;clearTimeout(TEN.beat);TEN.beat=null;TEN.lvl=0;return}
   TEN.lvl=lvl;
   if(!TEN.nodes){const o1=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o1.type=o2.type='sawtooth';o1.frequency.value=55;o2.frequency.value=55.7;lp.type='lowpass';lp.frequency.value=150;g.gain.value=0;o1.connect(lp);o2.connect(lp);lp.connect(g).connect(a.destination);o1.start();o2.start();TEN.nodes={o1,o2,lp,g}}
-  const t=a.currentTime;TEN.nodes.g.gain.setTargetAtTime(.015+lvl*.06,t,1);TEN.nodes.lp.frequency.setTargetAtTime(140+lvl*380,t,1);
+  const t=a.currentTime+(hushed()?(hushUntil-Date.now())/1000:0);TEN.nodes.g.gain.setTargetAtTime(.015+lvl*.06,t,1);TEN.nodes.lp.frequency.setTargetAtTime(140+lvl*380,t,1);
   if(!TEN.beat)beatLoop()}
 function beatLoop(){if(!TEN.nodes){TEN.beat=null;return}const l=TEN.lvl;if(l>.12){tone(60,.15,{v:.16+l*.32});tone(54,.17,{v:.12+l*.26,at:.19})}TEN.beat=setTimeout(beatLoop,60000/(52+l*70))}
 function tensionUpdate(){const g=room?.g;if(view==='room'&&room?.status==='playing'&&moonBy(g)>=0)return tensionSet(1);if(view==='room'&&room?.status==='playing'&&g&&g.phase==='play'&&!g.qOut&&!g.trick.some(x=>x.c===QC))tensionSet(Math.min(1,(g.tricks+g.trick.length/4)/(HAND-1)));else tensionSet(null)}
@@ -559,12 +593,15 @@ function schedule(){
   if(g.phase==='play'&&cur.bot){need='bot';delay=g.trick.length===0&&g.last?5000:g.tricks===0&&g.trick.length===0?3600:1800}
   else if(g.phase==='play'&&!alive(cur.id)){need='bot';delay=12000}
   else if(g.phase==='sum'&&!g.over){need='next';delay=15000}
+  else if(g.phase==='sum'&&g.over&&!local){need='lobby';delay=30000}
   if(!need){clearTimeout(timer);timerKey=null;return}
   const key=room.rev+':'+need;if(timerKey===key)return;
   clearTimeout(timer);timerKey=key;
   timer=setTimeout(()=>{if(!room||room.rev+':'+need!==key)return;const n=clone(room),g2=n.g;
+    if(need==='lobby')return toLobby();
     if(need==='bot'){if(!play(g2,g2.turn,bot(g2,g2.turn)))return}else if(!nextHand(g2))return;
     write(n)},delay)}
+function toLobby(){const n=clone(room),g=n.g;if(g){const o=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]);n.lastRes=o.map(i=>({name:n.seats[i].name,score:g.scores[i],bot:!!n.seats[i].bot}))}n.g=null;n.status='lobby';n.seats=n.seats.map(x=>x.bot?x:alive(x.id)?{...x,ready:false}:empty());write(n)}
 function act(t,c){
   const i=mySeat();if(i<0||!room?.g)return;const n=clone(room);
   if(t==='play'){if(!play(n.g,i,c))return}else if(t==='next'){if(!nextHand(n.g))return}
@@ -575,18 +612,20 @@ function sounds(){
   const m=mySeat(),done=g.last&&g.last.id!==p.last?.id;
   const nowT=done?g.last.t:g.trick,added=nowT.slice(done?p.trick.length:p.trick.length);
   if(added.length){SFX.card();const q=added.find(x=>x.c===QC);
-    if(q)setTimeout(()=>{if(q.s===m){SFX.relief();buzz(15)}else SFX.sting()},250)}
+    if(q)setTimeout(()=>SFX.sting(),250)}
   if(done){const L=g.last,q=L.t.some(x=>x.c===QC),qBy=(L.t.find(x=>x.c===QC)||{}).s,qLast=added.some(x=>x.c===QC);
     setTimeout(()=>{
-      if(q){SFX.boom();if(L.w===m){setTimeout(SFX.sad,350);buzz([120,80,200])}else{setTimeout(SFX.relief,400);if(qBy!==m)setTimeout(SFX.tease,1300)}}
+      if(q){SFX.boom();setTimeout(SFX.sad,350);if(L.w===m)buzz([120,80,200])}
       else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},q&&qLast?1500:800)}
   if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.relief();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
+  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);tone(784,.12,{v:.07});tone(1046.5,.2,{v:.07,at:.1});setTimeout(()=>d.remove(),2200)},900);
   {const a=moonBy(p),b=moonBy(g);if(b>=0&&a<0)setTimeout(()=>{SFX.alarm();buzz([60,60,60,60,60])},1400);else if(a>=0&&b<0&&g.phase==='play')setTimeout(()=>{SFX.blocked();toast('Travado! Já ninguém faz tudo')},1400)}
   if(g.phase==='play'&&g.turn===m&&(p.turn!==m||p.phase!=='play')){setTimeout(()=>{SFX.turn();buzz(20)},g.trick.length?500:4500)}
   if(g.phase==='sum'&&p.phase!=='sum'){setTimeout(()=>{if(g.over){const best=Math.min(...g.scores);(m>=0&&g.scores[m]===best?SFX.win:SFX.lose)()}else if(g.notes&&g.notes.some(n=>n.startsWith('Fez')))SFX.moon();else SFX.hand()},4600)}}
 
 /* ================= ecrãs ================= */
 function renderHome(){
+  $('app').classList.remove('game');
   view='home';
   const tg=target(),name=ls.get('ric-nome')||'',hc=(location.hash.slice(1)||'').toUpperCase();
   $('app').innerHTML=`
@@ -607,11 +646,11 @@ function renderHome(){
     <li>4 jogadores, <b>10 cartas cada</b> (baralho de 40, sem 8, 9 e 10). Todos contra todos.</li>
     <li>Cada <b>copa vale 1 ponto</b>, a <b>dama de paus vale 10</b>.</li>
     <li>Ordem das cartas: <b>A, 7, K, J, Q, 6, 5, 4, 3, 2</b>.</li>
-    <li>É obrigatório <b>assistir ao naipe</b>. Leva a vaza a carta mais alta do naipe que saiu.</li>
+    <li>É obrigatório <b>assistir ao naipe</b>. Leva a mão a carta mais alta do naipe que saiu.</li>
     <li><b>Copas não cortam</b>: não são trunfo. Se não tens o naipe, podes deitar copas (ou a dama de paus) para dar pontos a quem leva.</li>
-    <li>Na <b>primeira vaza</b> de cada mão <b>não se jogam copas</b> (nem a sair, nem a deitar), a não ser que só tenhas copas. Depois, copas à vontade.</li>
-    <li>Quem leva a vaza joga primeiro a seguir. A saída da mão roda pela mesa.</li>
-    <li>Se não fizeres <b>nenhuma vaza</b> na mão, levas <b>+10</b>.</li>
+    <li>Na <b>primeira mão</b> de cada ronda <b>não se jogam copas</b> (nem a sair, nem a deitar), a não ser que só tenhas copas. Depois, copas à vontade.</li>
+    <li>Quem leva a mão joga primeiro a seguir. A saída da ronda roda pela mesa.</li>
+    <li>Se não fizeres <b>nenhuma mão</b> na ronda, levas <b>+10</b>.</li>
     <li><b>Fazer tudo</b> (todas as copas e a dama de paus): ficas com 0 e cada adversário leva <b>+20</b>.</li>
     <li>Quando alguém chega ao limite, acaba. <b>Ganha quem tiver menos pontos.</b></li></ul></details></div>
   <div class="sh">Definições</div><div class="group">${[["music","Música de fundo",musicOn],["pai","Modo Pai Nosso","prayer"],["tips","Modo dicas","tips"]].map(([id,l,v])=>`<label class="rowi"><span class="grow lab">${l}</span><input type="checkbox" class="sw" id="set-${id}" ${(v===true||v==="prayer"&&prayer||v==="tips"&&tips)?"checked":""}></label>`).join("")}</div><p class="foot" id="net"></p>`;
@@ -642,24 +681,31 @@ const link=()=>location.href.split('#')[0]+'#'+code;
 function nav(title,subt){return `<div class="nav"><div class="navl"><button class="ib" id="back" aria-label="Sair">${IC.back}</button></div><div class="ttl"><b>${title}</b><div>${subt}</div></div><div class="navl">${room?.g?`<button class="ib" id="score" aria-label="Placar">${IC.list}</button>`:''}<button class="ib" id="music" aria-label="Música" style="${musicOn&&!muted?'':'opacity:.4'}">${IC.music}</button><button class="ib" id="mute" aria-label="Som">${muted?IC.off:IC.on}</button></div></div>`}
 function bindNav(){$('back').onclick=leave;$('mute').onclick=()=>{muted=!muted;ls.set('ric-mute',muted?'1':'0');if(!muted)SFX.pop();render();tensionUpdate();musicSync()};$('music').onclick=()=>{musicOn=!musicOn;ls.set('ric-music',musicOn?'1':'0');if(musicOn&&muted){muted=false;ls.set('ric-mute','0')}musicSync();render();toast(musicOn?'Música ligada':'Música desligada')};if($('score'))$('score').onclick=()=>{sheet='score';render()}}
 function renderLobby(){
-  const s=seats(),i=mySeat(),full=s.every(x=>x.id),seated=i>=0;
-  $('app').innerHTML=`${nav('Sala','Até '+esc(room.target)+' pontos')}
-  <div style="text-align:center;margin:26px 0 8px"><div class="tag">Código da sala</div><div class="code">${esc(code)}</div></div>
-  <div class="stack" style="grid-template-columns:1fr;margin-bottom:6px"><button class="btn gray" id="share">Partilhar link da sala</button></div>
+  $('app').classList.remove('game');
+  const s=seats(),i=mySeat(),full=s.every(x=>x.id),seated=i>=0,humans=s.filter(x=>x.id&&!x.bot),allReady=humans.every(x=>x.ready),meReady=seated&&s[i].ready;
+  const L=room.lastRes;
+  $('app').innerHTML=`${nav('Sala '+esc(code),'Até '+esc(room.target)+' pontos')}
+  ${L?`<div class="sh">Última partida</div><div class="group lastres">${L.map((r,k)=>`<div class="rowi"><span class="rk g${Math.min(k+1,4)}">${k+1}</span><span class="grow lab">${esc(r.name)}</span><b class="sc2">${esc(r.score)}</b></div>`).join('')}</div>`:''}
+  <div class="lobbyhead"><div><div class="tag">Código da sala</div><div class="code">${esc(code)}</div></div><button class="pillb solid" id="share">Convidar</button></div>
   <div class="sh">Jogadores · ${s.filter(x=>x.id).length}/4</div>
   <div class="group">${s.map((x,k)=>`<div class="rowi">${x.id?avatar(x,k):'<div class="av" style="background:var(--glass2);color:var(--ink3)">+</div>'}
-    <span class="grow"><span class="lab">${x.id?esc(x.name):'<span style="color:var(--ink3)">Lugar livre</span>'}</span><div class="tag">${x.id===me?'Tu':x.bot?'Bot':x.id?(alive(x.id)?'Pronto':'A ligar…'):'À espera de alguém'}</div></span>
-    ${seated&&!x.id?`<button class="pillb" data-bot="${k}">Adicionar bot</button>`:''}${seated&&x.bot?`<button class="pillb red" data-rm="${k}">Remover</button>`:''}</div>`).join('')}</div>
-  <div class="stack">${seated?`<button class="btn ${full?'green':''}" id="start" ${full?'':'disabled'}>${full?'Começar partida':'Faltam '+s.filter(x=>!x.id).length+' — adiciona bots ou espera'}</button>`:'<div class="empty" style="text-align:center">A sala está cheia. Estás a ver.</div>'}</div>
+    <span class="grow"><span class="lab">${x.id?esc(x.name)+(x.id===me?' (tu)':''):'<span style="color:var(--ink3)">Lugar livre</span>'}</span><div class="tag">${x.bot?'<span class="rdy">Bot · pronto</span>':x.id?(!alive(x.id)?'A ligar…':x.ready?'<span class="rdy">✓ Pronto</span>':'<span class="nrdy">À espera</span>'):'Convida alguém ou junta um bot'}</div></span>
+    ${seated&&!x.id?`<button class="pillb" data-bot="${k}">+ Bot</button>`:''}${seated&&x.bot?`<button class="pillb red" data-rm="${k}">Tirar</button>`:''}</div>`).join('')}</div>
+  ${seated?`<div class="sh">Pontos para acabar</div><div class="group"><div class="rowi"><span class="grow lab">Joga-se até</span><div class="seg" id="lseg"><span class="knob" style="transform:translateX(${Math.max(0,[30,50,100].indexOf(+room.target))*100}%)"></span>${[30,50,100].map(v=>`<button data-v="${v}" style="color:${v===+room.target?'#fff':'var(--ink2)'}">${v}</button>`).join('')}</div></div></div>`:''}
+  <div class="stack">${seated?`<button class="btn ${meReady?'gray':'green'}" id="ready">${meReady?'Afinal não estou pronto':'Estou pronto'}</button>
+    <button class="btn" id="start" ${full&&allReady?'':'disabled'}>${!full?'Faltam '+s.filter(x=>!x.id).length+' jogadores':!allReady?'À espera que todos estejam prontos':'Começar partida'}</button>`:'<div class="empty" style="text-align:center">A sala está cheia. Estás a ver.</div>'}</div>
   <p class="foot">Quem abrir o link entra logo. Ninguém precisa de conta.</p>`;
   bindNav();
   $('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Ricardina',text:'Anda jogar Ricardina! Sala '+code,url:link()});return}}catch(e){if(e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(link());toast('Link copiado')}catch(e){toast(link())}};
-  document.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>{const n=clone(room),used=n.seats.map(x=>x.name),nm=BOTS.find(v=>!used.includes(v))||'Bot';n.seats[+b.dataset.bot]={id:'bot'+Math.random().toString(36).slice(2,7),name:nm,bot:true};write(n);SFX.pop()});
+  document.querySelectorAll('[data-bot]').forEach(b=>b.onclick=()=>{const n=clone(room),used=n.seats.map(x=>x.name),nm=BOTS.find(v=>!used.includes(v))||'Bot';n.seats[+b.dataset.bot]={id:'bot'+Math.random().toString(36).slice(2,7),name:nm,bot:true,ready:true};write(n);SFX.pop()});
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const n=clone(room);n.seats[+b.dataset.rm]=empty();write(n);SFX.pop()});
-  if($('start'))$('start').onclick=()=>{if(!seats().every(x=>x.id))return;const n=clone(room);n.status='playing';n.g=newGame(n.target);write(n)}}
+  if($('lseg'))$('lseg').querySelectorAll('button').forEach(b=>b.onclick=()=>{const n=clone(room);n.target=+b.dataset.v;n.seats=n.seats.map(x=>x.bot?x:{...x,ready:false});write(n);SFX.pop()});
+  if($('ready'))$('ready').onclick=()=>{const n=clone(room);n.seats[i]={...n.seats[i],ready:!meReady};write(n);SFX.pop()};
+  if($('start'))$('start').onclick=()=>{const s2=seats();if(!s2.every(x=>x.id)||!s2.every(x=>x.bot||x.ready))return;const n=clone(room);n.status='playing';n.g=newGame(n.target);write(n)}}
 let dealKey=null,dealUntil=0,turnSig='',turnT=0,warned=false,prevTrick=[],holdUntil=0,burstShown=null,sealsFor=null;
 function renderGame(){
+  $('app').classList.add('game');
   const g=room.g,s=seats(),m=mySeat(),base=m<0?0:m;
   const pos=i=>['b','r','t','l'][(i-base+4)%4];
   if(shownLast===null)shownLast=g.trick.length===0&&g.last?g.last.id:'';
@@ -679,24 +725,24 @@ function renderGame(){
   const nm=i=>i===m?'Tu':esc(s[i].name);
   const boomAt=holding&&g.last.p&&burstShown!==g.last.id?g.last.w:-1;const burst=()=>`<div class="burst ${g.last.t.some(y=>y.c===QC)?'big':''}">${BURST}<b>+${g.last.p}</b></div>`;
   const mb=moonBy(g);
-  const W=g.won||[0,0,0,0],vz=i=>W[i]?`<span class="vz ok">✓ ${W[i]} vaza${W[i]>1?'s':''}</span>`:`<span class="vz no">por livrar</span>`;
+  const W=g.won||[0,0,0,0],vz=i=>W[i]?`<span class="vz ok">✓ ${W[i]} mão${W[i]>1?'s':''}</span>`:`<span class="vz no">por livrar</span>`;
   const seat=i=>{const x=s[i],turn=!holding&&g.phase==='play'&&g.turn===i,off=!x.bot&&!alive(x.id);
-    return `<div class="seat s-${pos(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}"><div class="ring">${avatar(x,i)}</div><div class="tx"><div class="nm">${nm(i)}${off?' · saiu':''}</div>${vz(i)}<div class="pts"><b>${g.scores[i]}</b> pts${g.taken[i]?` · <i>+${g.taken[i]}</i>`:''}${i===g.dealer?' · dá':''}${bomb(g.scores[i]/g.target)}</div></div>${boomAt===i?burst():''}</div>`};
+    return `<div data-i="${i}" class="seat s-${pos(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}"><div class="ring">${avatar(x,i)}</div><div class="tx"><div class="nm">${nm(i)}${off?' · saiu':''}</div>${vz(i)}<div class="pts"><b>${g.scores[i]}</b> pts${g.taken[i]?` · <i>+${g.taken[i]}</i>`:''}${i===g.dealer?' · dá':''}${bomb(g.scores[i]/g.target)}</div></div>${boomAt===i?burst():''}</div>`};
   const tcard=(x,k)=>`<div class="tc t-${pos(x.s)}${k===wi?' win':wi>=0?' lose':''}${fresh.includes(x.c)?' in':''}">${cardHTML(x.c)}${k===wi&&g.last.p?`<span class="float ${g.last.t.some(y=>y.c===QC)?'q':''}">+${g.last.p}</span>`:''}</div>`;
   const myH=m>=0?g.hands[m]:[],mine=!holding&&!dealing&&g.phase==='play'&&g.turn===m,ok=mine?legal(myH,g.trick,g.tricks===0):[],n=myH.length;
   let stat='',cls='';
   if(dealing){stat=prayer?'Pai nosso, que estais no Céu…':'A dar as cartas…';cls=''}
-  else if(holding){const L=g.last,q=L.t.some(y=>y.c===QC);stat=q?(L.w===m?'Que azar… levas a dama':nm(L.w)+' come a dama'):(L.w===m?'Levas tu':nm(L.w)+' leva')+' a vaza'+(L.p?` <small>· +${L.p} ${L.p===1?'ponto':'pontos'}</small>`:' <small>· sem pontos</small>');cls=L.p?'won':''}
+  else if(holding){const L=g.last,q=L.t.some(y=>y.c===QC);stat=q?(L.w===m?'Que azar… levas a dama':nm(L.w)+' come a dama'):(L.w===m?'Levas tu':nm(L.w)+' leva')+' a mão'+(L.p?` <small>· +${L.p} ${L.p===1?'ponto':'pontos'}</small>`:' <small>· sem pontos</small>');cls=L.p?'won':''}
   else if(g.phase==='play'){
     if(mine){cls='me';stat='A tua vez';
       const fl=tips&&g.trick.length&&!myH.some(c=>st(c)===st(g.trick[0].c));
-      if(tips&&g.tricks===0&&(!g.trick.length||fl)&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· 1.ª vaza: sem copas</small>';
+      if(tips&&g.tricks===0&&(!g.trick.length||fl)&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· 1.ª mão: sem copas</small>';
       else if(fl)stat+=' <small>· não tens '+NAMES[st(g.trick[0].c)]+', deita o que quiseres</small>'}
     else stat='Vez de '+nm(g.turn)}
-  else stat=g.over?'Fim da partida':'Fim da mão';
-  $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Mão '+g.hand+' · até '+g.target+' pontos')}
-  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft">${!W[m]&&g.tricks>=6&&g.phase==='play'?'<span class="vz warn">Ainda não livraste! +10</span> ':vz(m)+' '}Tu · <b style="color:#fff">${g.scores[m]}</b> pts${g.taken[m]?` · <span style="color:#ff8a80;font-weight:700">+${g.taken[m]} nesta mão</span>`:''}${m===g.dealer?' · dás':''} ${bomb(g.scores[m]/g.target)}${boomAt===m?burst():''}</div>`:''}</div>
-  ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Vazas (${(g.log||[g.last]).length})</button>`:''}</div>
+  else stat=g.over?'Fim da partida':'Fim da ronda';
+  $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Ronda '+g.hand+' · até '+g.target+' pontos')}
+  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft">${!W[m]&&g.tricks>=6&&g.phase==='play'?'<span class="vz warn">Ainda não livraste! +10</span> ':vz(m)+' '}Tu · <b style="color:#fff">${g.scores[m]}</b> pts${g.taken[m]?` · <span style="color:#ff8a80;font-weight:700">+${g.taken[m]} nesta ronda</span>`:''}${m===g.dealer?' · dás':''} ${bomb(g.scores[m]/g.target)}${boomAt===m?burst():''}</div>`:''}</div>
+  ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Mãos (${(g.log||[g.last]).length})</button>`:''}</div>
   <div class="hand ${dealing?'dealing':''}" id="hand">${myH.map((c,k)=>{const a=(k-(n-1)/2)*2.2,y=Math.abs(k-(n-1)/2)**2*.9,can=ok.includes(c);return `<div class="w" style="--d:${(k*.29+.1).toFixed(2)}s">${cardHTML(c,mine?(can?'ok':(tips?'no':'nok')):'',`style="--a:${a}deg;--y:${y}px" ${mine?'tabindex="0" role="button"':''}`)}</div>`}).join('')}</div>
   ${g.phase==='sum'&&!holding?summary(g,s,m):sheet==='score'?scoreSheet(g,s):sheet==='last'&&g.last?lastSheet(g,s,m,nm):''}`;
   if(boomAt>=0)burstShown=g.last.id;
@@ -707,28 +753,29 @@ function renderGame(){
   if($('lastb'))$('lastb').onclick=()=>{sheet='last';render()};
   if($('nexth'))$('nexth').onclick=()=>act('next');
   if($('again'))$('again').onclick=()=>{const n=clone(room);n.g=newGame(n.target);write(n)};
-  if($('lobby'))$('lobby').onclick=()=>{const n=clone(room);n.g=null;n.status='lobby';n.seats=n.seats.map(x=>x.bot||alive(x.id)?x:empty());write(n)};
+  if($('lobby'))$('lobby').onclick=toLobby;
+  if($('home'))$('home').onclick=goHome;
   if($('dim'))$('dim').onclick=e=>{if(e.target.id==='dim'&&g.phase!=='sum'){sheet=null;render()}};
   if($('close'))$('close').onclick=()=>{sheet=null;render()}}
 function dealFX(g,pos){let h='<div class="deck"><div class="back"></div><div class="back"></div><div class="back"></div></div>';for(let k=0;k<40;k++){const seat=(g.dealer+1+k)%4;h+=`<div class="fly to-${pos(seat)}" style="animation-delay:${(k*.07).toFixed(2)}s"></div>`}return h}
 function lastSheet(g,s,m,nm){const log=(g.log&&g.log.length?g.log:[g.last]).map((L,i)=>({...L,i})).reverse();
-  return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Vazas da mão ${g.hand}</h2><p class="tag" style="margin:0 0 6px">A mais recente em cima</p>
+  return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Mãos da ronda ${g.hand}</h2><p class="tag" style="margin:0 0 6px">A mais recente em cima</p>
   ${log.map(L=>{const w=winIdx(L.t);return `<div class="vrow"><div class="vh"><b>${L.i+1}.ª</b> ${L.w===m?'Levaste tu':nm(L.w)+' levou'}${L.p?` <i>+${L.p}</i>`:' · sem pontos'}</div><div class="lastv">${L.t.map((x,k)=>`<div class="tc${k===w?' win':''}">${cardHTML(x.c)}<div class="who">${k===0?'saiu · ':''}${nm(x.s)}</div></div>`).join('')}</div></div>`}).join('')}
   <div class="stack"><button class="btn gray" id="close">Fechar</button></div></div></div>`}
 function table(g,s,m,withHand){
   const order=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]),last=g.hist[g.hist.length-1]||[0,0,0,0];
-  return `<table><tr><th>Jogador</th>${withHand?'<th class="n">Mão</th>':''}<th class="n">Total</th></tr>${order.map((i,k)=>`<tr class="${k===0?'lead':''}"><td><span style="display:inline-flex;align-items:center;gap:10px"><span class="rk g${Math.min(k+1,4)}">${k+1}</span>${avatar(s[i],i,1)}<span>${i===m?'Tu':esc(s[i].name)}<div class="meter"><i style="width:${Math.min(100,g.scores[i]/g.target*100)}%"></i>${bomb(g.scores[i]/g.target)}</div>${withHand&&g.notes&&g.notes[i]?`<div class="tag" style="color:var(--yellow)">${esc(g.notes[i])}</div>`:''}</span></span></td>${withHand?`<td class="n">+${last[i]}</td>`:''}<td class="n">${g.scores[i]}</td></tr>`).join('')}</table>`}
+  return `<table><tr><th>Jogador</th>${withHand?'<th class="n">Ronda</th>':''}<th class="n">Total</th></tr>${order.map((i,k)=>`<tr class="${k===0?'lead':''}"><td><span style="display:inline-flex;align-items:center;gap:10px"><span class="rk g${Math.min(k+1,4)}">${k+1}</span>${avatar(s[i],i,1)}<span>${i===m?'Tu':esc(s[i].name)}<div class="meter"><i style="width:${Math.min(100,g.scores[i]/g.target*100)}%"></i>${bomb(g.scores[i]/g.target)}</div>${withHand&&g.notes&&g.notes[i]?`<div class="tag" style="color:var(--yellow)">${esc(g.notes[i])}</div>`:''}</span></span></td>${withHand?`<td class="n">+${last[i]}</td>`:''}<td class="n">${g.scores[i]}</td></tr>`).join('')}</table>`}
 function podium(g,s,m){const o=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]);
   return `<div class="podium">${[[o[1],2],[o[0],1],[o[2],3]].map(([i,r])=>`<div class="pod p${r}">${avatar(s[i],i)}<div class="nmx">${i===m?'Tu':esc(s[i].name)}</div><div class="blk">${r}<small>${g.scores[i]} pts</small></div></div>`).join('')}</div>`}
 function summary(g,s,m){
   const best=Math.min(...g.scores),w=g.scores.indexOf(best),seated=m>=0;
   return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div>
-  <h2>${g.over?(w===m?'Ganhaste!':'Ganhou '+esc(s[w].name)):'Fim da mão '+g.hand}</h2><p class="tag" style="margin:0 0 8px">${g.over?'Menos pontos ganha.':'A próxima mão começa sozinha daqui a pouco.'}</p>
+  <h2>${g.over?(w===m?'Ganhaste!':'Ganhou '+esc(s[w].name)):'Fim da ronda '+g.hand}</h2><p class="tag" style="margin:0 0 8px">${g.over?'Menos pontos ganha.':'A próxima ronda começa sozinha daqui a pouco.'}</p>
   ${g.over?podium(g,s,m):''}${table(g,s,m,true)}
-  <div class="stack">${g.over?(seated&&!local?'<button class="btn green" id="again">Jogar outra vez</button><button class="btn gray" id="lobby">Voltar à sala</button>':seated?'<button class="btn green" id="again">Jogar outra vez</button>':''):(seated?'<button class="btn" id="nexth">Próxima mão</button>':'')}</div></div></div>`}
+  <div class="stack">${g.over?(local?'<button class="btn green" id="again">Jogar outra vez</button><button class="btn gray" id="home">Voltar ao início</button>':'<button class="btn green" id="lobby">Voltar à sala</button><p class="tag" style="text-align:center;margin:0">Voltam todos à sala daqui a 30 segundos.</p>'):(seated?'<button class="btn" id="nexth">Próxima ronda</button>':'')}</div></div></div>`}
 function scoreSheet(g,s){
   return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Placar</h2><p class="tag" style="margin:0 0 8px">Até ${g.target} pontos · menos é melhor</p>
-  <div class="scroll"><table><tr><th>Mão</th>${s.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}</tr>${g.hist.map((h,i)=>`<tr><td>${i+1}</td>${h.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="lead"><td>Total</td>${g.scores.map(v=>`<td class="n">${v}</td>`).join('')}</tr></table></div>
+  <div class="scroll"><table><tr><th>Ronda</th>${s.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}</tr>${g.hist.map((h,i)=>`<tr><td>${i+1}</td>${h.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="lead"><td>Total</td>${g.scores.map(v=>`<td class="n">${v}</td>`).join('')}</tr></table></div>
   <div class="stack"><button class="btn gray" id="close">Fechar</button></div></div></div>`}
 
 /* ================= arranque ================= */
