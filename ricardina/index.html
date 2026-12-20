@@ -214,14 +214,13 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 .codein{display:flex;gap:8px;margin-top:8px;align-items:center}
 .codein input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:0;outline:0;border-radius:10px;padding:0 12px;min-height:40px;font-size:20px;font-weight:800;letter-spacing:.25em;font-family:var(--sport)}
 
-.bomb{width:22px;height:20px;vertical-align:-5px;margin-left:4px;overflow:visible}
-.bomb .spark{fill:#FFD60A;animation:spk .35s steps(2) infinite}
-.bomb.warm .spark{fill:#FF9F0A}.bomb.hot .spark{fill:#FF453A;r:4}
-.bomb.hot{animation:wob .4s ease-in-out infinite}
-@keyframes spk{50%{opacity:.3;transform:scale(.6)}}
-@keyframes wob{25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
-.bomb .spark{transform-box:fill-box;transform-origin:center}
-.ft .bomb{width:20px;height:18px}
+.bomb{width:30px;height:30px;vertical-align:-9px;margin-left:4px;overflow:visible}
+.bomb .spark{fill:#FFD60A;filter:drop-shadow(0 0 4px #ffb300);animation:spk .3s steps(2) infinite;transform-box:fill-box;transform-origin:center}
+.bomb.warm .spark{fill:#FF9F0A}.bomb.hot .spark{fill:#FF3B30;filter:drop-shadow(0 0 7px #ff3b30)}
+.bomb.hot{animation:wob .35s ease-in-out infinite;filter:drop-shadow(0 0 8px rgba(255,59,48,.8))}
+@keyframes spk{50%{opacity:.35;transform:scale(.55)}}
+@keyframes wob{25%{transform:rotate(-14deg)}75%{transform:rotate(14deg)}}
+.ft .bomb{width:28px;height:28px}
 .burst{position:absolute;left:50%;top:50%;width:110px;height:110px;translate:-50% -50%;pointer-events:none;z-index:5;display:grid;place-items:center;animation:bst 1.3s var(--ease) .5s both}
 .burst svg{position:absolute;inset:0;animation:spin2 1.3s linear .5s both}
 .burst b{position:relative;font-family:var(--sport);font-style:italic;font-weight:800;font-size:30px;color:#3a0d00;text-shadow:0 1px 0 #fff7}
@@ -231,7 +230,7 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 .ft{overflow:visible}.ft .burst{left:50%}
 .meter{position:relative;height:8px;border-radius:4px;background:rgba(255,255,255,.1);margin-top:6px;width:120px;overflow:visible}
 .meter i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#FCB131,#FF453A)}
-.meter .bomb{position:absolute;right:-26px;top:-7px;margin:0}
+.meter .bomb{position:absolute;right:-32px;top:-11px;margin:0}
 .seals{position:fixed;left:0;right:0;bottom:calc(var(--sab) + 6px);height:110px;pointer-events:none;z-index:30}
 .seals .sl{position:absolute;bottom:0;width:120px;animation:swim 8.5s linear both}
 .seals .sl svg{animation:bob .6s ease-in-out infinite alternate}
@@ -274,6 +273,10 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 .ft .vz{vertical-align:1px}
 .livre{position:fixed;left:50%;top:42%;translate:-50% -50%;z-index:40;pointer-events:none;font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:64px;color:#fff;background:linear-gradient(135deg,#00c864,#00873f);padding:6px 30px;border-radius:20px;box-shadow:0 14px 40px rgba(0,166,81,.55);animation:lv 2s var(--ease) both}
 @keyframes lv{0%{scale:0;rotate:-8deg;opacity:0}18%{scale:1.15;rotate:-4deg;opacity:1}30%{scale:1}80%{opacity:1}100%{opacity:0;scale:.9}}
+
+.vrow{padding:10px 0;border-bottom:.5px solid var(--line)}
+.vh{font-size:14px;color:var(--ink2);margin-bottom:6px}.vh b{color:#fff;font-family:var(--sport);font-style:italic;font-size:17px}.vh i{font-style:normal;color:#ff8a80;font-weight:700}
+.vrow .lastv{justify-content:flex-start;gap:8px;margin:0}.vrow .lastv .card{--w:52px}.vrow .who{font-size:11px;margin-top:3px}
 </style>
 </head>
 <body>
@@ -313,7 +316,7 @@ function legal(h,t,first){
   if(first){const n=h.filter(c=>st(c)!=='H');if(n.length)return n}
   return h.slice()}
 function winIdx(t){const L=st(t[0].c);let b=0;t.forEach((x,i)=>{if(st(x.c)===L&&pw(x.c)>pw(t[b].c))b=i});return b}
-function deal(g){const d=[];for(const s of ORD)for(let r=2;r<=14;r++)if(r<8||r>10)d.push(s+r);shuffle(d);g.hands=[0,1,2,3].map(i=>sortH(d.slice(i*HAND,i*HAND+HAND)));g.trick=[];g.taken=[0,0,0,0];g.tricks=0;g.turn=(g.dealer+1)%4;g.phase='play';g.last=null;g.broken=false;g.qOut=false;g.won=[0,0,0,0];g.notes=null}
+function deal(g){const d=[];for(const s of ORD)for(let r=2;r<=14;r++)if(r<8||r>10)d.push(s+r);shuffle(d);g.hands=[0,1,2,3].map(i=>sortH(d.slice(i*HAND,i*HAND+HAND)));g.trick=[];g.taken=[0,0,0,0];g.tricks=0;g.turn=(g.dealer+1)%4;g.phase='play';g.last=null;g.broken=false;g.qOut=false;g.won=[0,0,0,0];g.notes=null;g.log=[]}
 function newGame(target){const g={scores:[0,0,0,0],dealer:Math.random()*4|0,hand:1,hist:[],target,over:false};deal(g);return g}
 function play(g,s,c){
   if(!g||g.phase!=='play'||g.turn!==s)return false;
@@ -321,7 +324,7 @@ function play(g,s,c){
   h.splice(h.indexOf(c),1);g.trick.push({s,c});if(st(c)==='H')g.broken=true;if(c===QC)g.qOut=true;
   if(g.trick.length<4){g.turn=(s+1)%4;return true}
   const w=g.trick[winIdx(g.trick)].s,p=g.trick.reduce((a,x)=>a+pt(x.c),0);
-  g.taken[w]+=p;g.won[w]++;g.tricks++;g.last={id:g.hand+'-'+g.tricks,t:g.trick,w,p};g.trick=[];g.turn=w;
+  g.taken[w]+=p;g.won[w]++;g.tricks++;g.last={id:g.hand+'-'+g.tricks,t:g.trick,w,p};(g.log=g.log||[]).push({t:g.trick,w,p});g.trick=[];g.turn=w;
   if(g.tricks===HAND){
     const add=g.taken.slice(),notes=['','','',''],moon=g.taken.indexOf(20);
     if(moon>=0){for(let i=0;i<4;i++){add[i]=i===moon?0:20;notes[i]=i===moon?'Fez tudo!':'+20 (fez tudo)'}}
@@ -377,8 +380,15 @@ function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clear
 const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
 const avatar=(x,i,sm)=>`<div class="av c${i%4} ${x&&x.bot?'bot':''}"${sm?' style="width:28px;height:28px;font-size:12px"':''}>${ini(x&&x.name)}</div>`;
 const cardHTML=(c,cls='',attr='')=>`<div class="card ${'HD'.includes(st(c))?'r':''} ${c===QC?'qc':''} ${cls}" data-c="${c}" ${attr} role="img" aria-label="${lb(c)} de ${NAMES[st(c)]}"><span class="tl">${lb(c)}<i>${SY[st(c)]}</i></span><span class="mid">${SY[st(c)]}</span>${pt(c)?`<span class="pv">${pt(c)}</span>`:''}</div>`;
-const bomb=(lv)=>{lv=Math.max(0,Math.min(1,lv));const len=(1-lv)*14+2,hot=lv>.75?'hot':lv>.5?'warm':'';
-  return `<svg class="bomb ${hot}" viewBox="0 0 34 30" aria-hidden="true"><path d="M20 9 q4-${len/2} ${len/1.6}-${len}" stroke="#c9a36b" stroke-width="2" fill="none" stroke-linecap="round"/><circle class="spark" cx="${20+len/1.6}" cy="${9-len}" r="3"/><circle cx="13" cy="18" r="10" fill="#1d1d1f"/><rect x="15" y="6.5" width="6" height="5" rx="1.5" fill="#3a3a3c" transform="rotate(35 18 9)"/><circle cx="9.5" cy="14.5" r="2.6" fill="rgba(255,255,255,.35)"/></svg>`};
+let bombN=0;
+const bomb=(lv)=>{lv=Math.max(0,Math.min(1,lv));const id='bm'+(++bombN),len=(1-lv)*12+3,hot=lv>=.8?'hot':lv>=.55?'warm':'',fy=29-lv*21;
+  return `<svg class="bomb ${hot}" viewBox="0 0 40 40" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="17" cy="23" r="11.5"/></clipPath></defs>
+  <path d="M24 12 q5-${len/2} ${len/1.4}-${len}" stroke="#e0b878" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+  <circle class="spark" cx="${24+len/1.4}" cy="${12-len}" r="3.4"/>
+  <circle cx="17" cy="23" r="12.5" fill="#26262a" stroke="#fff" stroke-width="1.6"/>
+  <rect x="4" y="${fy.toFixed(1)}" width="26" height="30" fill="${lv>=.8?'#FF3B30':lv>=.55?'#FF9F0A':'#FFD60A'}" clip-path="url(#${id})" opacity=".92"/>
+  <rect x="19.5" y="8.5" width="7" height="6" rx="1.6" fill="#48484a" stroke="#fff" stroke-width="1.2" transform="rotate(35 23 11.5)"/>
+  <circle cx="12.5" cy="18.5" r="3" fill="rgba(255,255,255,.4)"/></svg>`};
 const BURST='<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,2 60,32 92,18 72,44 98,58 66,64 76,96 50,74 24,96 34,64 2,58 28,44 8,18 40,32" fill="#FFD60A"/><polygon points="50,18 57,38 78,30 65,48 82,58 61,61 67,82 50,67 33,82 39,61 18,58 35,48 22,30 43,38" fill="#FF6B1A"/></svg>';
 const SEAL=(flip)=>`<svg viewBox="0 0 120 80" ${flip?'style="transform:scaleX(-1)"':''} aria-hidden="true"><ellipse cx="62" cy="54" rx="44" ry="20" fill="#8e9aa6"/><path d="M18 56 q-14 6 -14 -4 q8 -2 16 0z" fill="#7a8592"/><path d="M104 60 q14 10 12 -2 q-6 -6 -14 -2z" fill="#7a8592"/><ellipse cx="60" cy="62" rx="26" ry="9" fill="#b7c1ca"/><path d="M50 66 q-6 10 -14 8 q4 -8 10 -10z" fill="#6f7a86"/><circle cx="96" cy="40" r="18" fill="#9aa6b2"/><circle cx="101" cy="35" r="3" fill="#111"/><circle cx="91" cy="35" r="3" fill="#111"/><circle cx="102" cy="34" r="1" fill="#fff"/><circle cx="92" cy="34" r="1" fill="#fff"/><ellipse cx="97" cy="44" rx="4" ry="3" fill="#2b2b2b"/><path d="M90 46 l-12 -2 M90 48 l-12 2 M104 46 l12 -2 M104 48 l12 2" stroke="#3a3a3a" stroke-width="1"/></svg>`;
 function seals(){if(document.querySelector('.seals'))return;const d=document.createElement('div');d.className='seals';d.innerHTML=`<div class="heart">♥</div><div class="sl">${SEAL()}</div><div class="sl b">${SEAL()}</div>`;document.body.appendChild(d);setTimeout(()=>d.remove(),9500)}
@@ -546,7 +556,7 @@ function schedule(){
   const g=room?.g;
   if(!g||room.status!=='playing'||runner()!==me){clearTimeout(timer);timerKey=null;return}
   let need=null,delay=0;const s=seats(),cur=s[g.turn];
-  if(g.phase==='play'&&cur.bot){need='bot';delay=g.trick.length===0&&g.last?5000:g.tricks===0&&g.trick.length===0?4200:1800}
+  if(g.phase==='play'&&cur.bot){need='bot';delay=g.trick.length===0&&g.last?5000:g.tricks===0&&g.trick.length===0?3600:1800}
   else if(g.phase==='play'&&!alive(cur.id)){need='bot';delay=12000}
   else if(g.phase==='sum'&&!g.over){need='next';delay=15000}
   if(!need){clearTimeout(timer);timerKey=null;return}
@@ -652,8 +662,9 @@ let dealKey=null,dealUntil=0,turnSig='',turnT=0,warned=false,prevTrick=[],holdUn
 function renderGame(){
   const g=room.g,s=seats(),m=mySeat(),base=m<0?0:m;
   const pos=i=>['b','r','t','l'][(i-base+4)%4];
+  if(shownLast===null)shownLast=g.trick.length===0&&g.last?g.last.id:'';
   if(g.trick.length===0&&g.last&&g.last.id!==shownLast){
-    const first=shownLast===null;shownLast=g.last.id;
+    const first=false;shownLast=g.last.id;
     if(!first){holdUntil=Date.now()+4400;const w=g.last.w,q=g.last.t.some(x=>x.c===QC);clearTimeout(lastTimer);
       if(q)setTimeout(()=>{const f=document.querySelector('.felt');if(f)f.classList.add('shake')},700);
       lastTimer=setTimeout(()=>{const f=document.querySelector('.felt');if(f)f.classList.add('go-'+pos(w));lastTimer=setTimeout(()=>{holdUntil=0;render()},780)},3600)}}
@@ -685,7 +696,7 @@ function renderGame(){
   else stat=g.over?'Fim da partida':'Fim da mão';
   $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Mão '+g.hand+' · até '+g.target+' pontos')}
   <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft">${!W[m]&&g.tricks>=6&&g.phase==='play'?'<span class="vz warn">Ainda não livraste! +10</span> ':vz(m)+' '}Tu · <b style="color:#fff">${g.scores[m]}</b> pts${g.taken[m]?` · <span style="color:#ff8a80;font-weight:700">+${g.taken[m]} nesta mão</span>`:''}${m===g.dealer?' · dás':''} ${bomb(g.scores[m]/g.target)}${boomAt===m?burst():''}</div>`:''}</div>
-  ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?'<button class="pillb" id="lastb">Última vaza</button>':''}</div>
+  ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Vazas (${(g.log||[g.last]).length})</button>`:''}</div>
   <div class="hand ${dealing?'dealing':''}" id="hand">${myH.map((c,k)=>{const a=(k-(n-1)/2)*2.2,y=Math.abs(k-(n-1)/2)**2*.9,can=ok.includes(c);return `<div class="w" style="--d:${(k*.29+.1).toFixed(2)}s">${cardHTML(c,mine?(can?'ok':(tips?'no':'nok')):'',`style="--a:${a}deg;--y:${y}px" ${mine?'tabindex="0" role="button"':''}`)}</div>`}).join('')}</div>
   ${g.phase==='sum'&&!holding?summary(g,s,m):sheet==='score'?scoreSheet(g,s):sheet==='last'&&g.last?lastSheet(g,s,m,nm):''}`;
   if(boomAt>=0)burstShown=g.last.id;
@@ -700,9 +711,9 @@ function renderGame(){
   if($('dim'))$('dim').onclick=e=>{if(e.target.id==='dim'&&g.phase!=='sum'){sheet=null;render()}};
   if($('close'))$('close').onclick=()=>{sheet=null;render()}}
 function dealFX(g,pos){let h='<div class="deck"><div class="back"></div><div class="back"></div><div class="back"></div></div>';for(let k=0;k<40;k++){const seat=(g.dealer+1+k)%4;h+=`<div class="fly to-${pos(seat)}" style="animation-delay:${(k*.07).toFixed(2)}s"></div>`}return h}
-function lastSheet(g,s,m,nm){const L=g.last,w=winIdx(L.t);
-  return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Última vaza</h2><p class="tag" style="margin:0 0 12px">${L.w===m?'Levaste tu':nm(L.w)+' levou'}${L.p?' · +'+L.p+' pontos':' · sem pontos'}</p>
-  <div class="lastv">${L.t.map((x,k)=>`<div class="tc${k===w?' win':''}">${cardHTML(x.c)}<div class="who">${k===0?'saiu · ':''}${nm(x.s)}</div></div>`).join('')}</div>
+function lastSheet(g,s,m,nm){const log=(g.log&&g.log.length?g.log:[g.last]).map((L,i)=>({...L,i})).reverse();
+  return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Vazas da mão ${g.hand}</h2><p class="tag" style="margin:0 0 6px">A mais recente em cima</p>
+  ${log.map(L=>{const w=winIdx(L.t);return `<div class="vrow"><div class="vh"><b>${L.i+1}.ª</b> ${L.w===m?'Levaste tu':nm(L.w)+' levou'}${L.p?` <i>+${L.p}</i>`:' · sem pontos'}</div><div class="lastv">${L.t.map((x,k)=>`<div class="tc${k===w?' win':''}">${cardHTML(x.c)}<div class="who">${k===0?'saiu · ':''}${nm(x.s)}</div></div>`).join('')}</div></div>`}).join('')}
   <div class="stack"><button class="btn gray" id="close">Fechar</button></div></div></div>`}
 function table(g,s,m,withHand){
   const order=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]),last=g.hist[g.hist.length-1]||[0,0,0,0];
