@@ -400,6 +400,10 @@ html,body{forced-color-adjust:none}
 .mt.turn .ring{background:var(--green)}.mt.turn .nm{color:#7dffa4}
 .mt.moon{background:rgba(252,177,49,.3);box-shadow:0 0 0 2px #FCB131}
 @media (orientation:landscape) and (max-height:600px){.mt{padding:4px 10px 4px 4px;gap:8px}.mt .av{width:28px;height:28px}.mt .sc2 b{font-size:17px}.mt .lv{font-size:10px}#app.game .ft{bottom:5px}}
+
+.trav{position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:40;pointer-events:none;text-align:center;animation:lv 2.6s cubic-bezier(.2,.9,.3,1.2) both}
+.trav .tt{font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:54px;line-height:1;color:#1b1300;background:linear-gradient(135deg,#ffe27a,#FCB131 55%,#d98c00);padding:8px 26px;border-radius:18px;box-shadow:0 0 0 3px #fff,0 0 50px rgba(252,177,49,.7),0 16px 40px rgba(0,0,0,.5);white-space:nowrap}
+.trav .ts{display:inline-block;margin-top:10px;font-family:var(--sport);font-weight:800;font-size:20px;text-transform:uppercase;letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.55);padding:4px 14px;border-radius:999px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -727,7 +731,7 @@ function sounds(){
       else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},q&&qLast?1500:800)}
   if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.livrou();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
   if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);SFX.livrou();setTimeout(()=>d.remove(),2200)},900);
-  {const a=moonBy(p),b=moonBy(g);if(b>=0&&a<0)setTimeout(()=>{SFX.alarm();buzz([60,60,60,60,60])},1400);else if(a>=0&&b<0&&g.phase==='play')setTimeout(()=>{SFX.blocked();setTimeout(SFX.heaven,500);toast('Travado! Já ninguém faz tudo')},1400)}
+  {const a=moonBy(p),b=moonBy(g);if(b>=0&&a<0)setTimeout(()=>{SFX.alarm();buzz([60,60,60,60,60])},1400);else if(a>=0&&b<0&&g.phase==='play')setTimeout(()=>{SFX.blocked();setTimeout(SFX.heaven,400);const L=g.last,who=L&&L.p&&L.w!==a?L.w:-1,n=i=>i===m?'Tu':esc(room.seats[i].name);const d=document.createElement('div');d.className='trav';d.innerHTML=`<div class="tt">🛡️ Travado!</div><div class="ts">${who>=0?(who===m?'Travaste o '+n(a):a===m?n(who)+' travou-te':n(who)+' travou o '+n(a)):(a===m?'Já não fazes tudo':n(a)+' já não faz tudo')}</div>`;document.body.appendChild(d);if(who===m)buzz([30,40,30]);setTimeout(()=>d.remove(),2600)},1400)}
   if(g.phase==='play'&&g.turn===m&&(p.turn!==m||p.phase!=='play')){setTimeout(()=>{SFX.turn();buzz(20)},g.trick.length?500:4500)}
   if(g.phase==='sum'&&p.phase!=='sum'){if(!g.over)setTimeout(()=>amen(),3000);setTimeout(()=>{if(g.over){const best=Math.min(...g.scores);SFX.aleluia();setTimeout(m>=0&&g.scores[m]===best?SFX.win:SFX.lose,3600)}else{const d=m>=0?g.scores[m]-p.scores[m]:0,mo=g.notes&&g.notes.some(n=>n.startsWith('Fez'));if(m<0)(mo?SFX.moon:SFX.hand)();else if(mo&&d===0)SFX.moon();else if(d===0)SFX.relief();else if(d<=3)SFX.hand();else if(d<10)SFX.lose();else SFX.sad()}},4600)}}
 
