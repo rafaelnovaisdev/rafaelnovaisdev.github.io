@@ -91,7 +91,7 @@ background:rgba(6,30,20,.55);backdrop-filter:blur(24px) saturate(180%);-webkit-b
 .navl{display:flex;gap:8px}
 .felt{position:relative;margin:12px -4px 0;height:clamp(390px,58vh,470px);border-radius:32px;background:radial-gradient(80% 60% at 50% 55%,#17704d 0%,#0e5137 60%,#0a3e2a 100%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 14px 50px rgba(0,0,0,.35),0 20px 40px rgba(0,0,0,.25)}
 .seat{position:absolute;display:flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;background:rgba(0,0,0,.28);max-width:46%}
-.seat.s-t{top:12px;left:50%;translate:-50% 0}.seat.s-l{left:10px;top:74px}.seat.s-r{right:10px;top:74px}
+.seat.s-t{top:12px;left:50%;translate:-50% 0}.seat.s-l{left:8px;top:104px}.seat.s-r{right:8px;top:104px}
 .seat .ring{border-radius:50%;padding:2px;position:relative;flex:none}
 .seat .av{width:34px;height:34px;font-size:14px}
 .seat.turn{background:rgba(48,209,88,.22);box-shadow:0 0 0 1.5px var(--green)}
@@ -289,6 +289,10 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 .livrou{position:fixed;z-index:35;translate:-50% 0;pointer-events:none;font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:22px;color:#fff;background:linear-gradient(135deg,#00c864,#00873f);padding:3px 14px;border-radius:12px;box-shadow:0 8px 22px rgba(0,166,81,.5);animation:lv 2.2s var(--ease) both;white-space:nowrap}
 
 @media (orientation:landscape) and (max-height:600px){
+ #app.game .seat{max-width:32%;gap:5px;padding:4px 8px 4px 4px}
+ #app.game .seat .sc .rd small{display:none}
+ #app.game .seat .sc .tot{font-size:19px}
+ #app.game .seat .bomb{width:24px;height:24px}
  #app.game{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:14px;height:100vh;height:100dvh;padding:calc(var(--sat) + 4px) max(12px,env(safe-area-inset-right)) 6px max(12px,env(safe-area-inset-left));overflow:hidden}
  #app.game .nav{grid-column:1/-1;margin:calc(-1*(var(--sat) + 4px)) -12px 0;padding-top:calc(var(--sat) + 4px);padding-bottom:4px}
  #app.game .ib{width:36px;height:36px}
@@ -308,6 +312,17 @@ button.tile:active,.tbtn:active{transform:scale(.98)}
 html,body{forced-color-adjust:none}
 .card{forced-color-adjust:none;color-scheme:only light}
 @media (inverted-colors:inverted){html{filter:invert(1) hue-rotate(180deg)}}
+
+.seat .sc,.sc.me{display:flex;align-items:center;gap:6px;margin-top:1px}
+.sc.me{display:inline-flex;vertical-align:middle;font-weight:700}
+.sc .tot{font-family:var(--sport);font-size:22px;font-weight:800;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+.sc .rd{display:inline-flex;align-items:baseline;gap:3px;font-family:var(--sport);font-size:14px;font-weight:800;padding:1px 7px;border-radius:7px;background:rgba(255,255,255,.12);color:var(--ink2);line-height:1.3}
+.sc .rd small{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.8}
+.sc .rd.hot{background:#ff3b30;color:#fff}
+.dl{font-size:9px;font-weight:800;text-transform:uppercase;background:#fff;color:#000;border-radius:4px;padding:0 4px;vertical-align:2px}
+.vz.go{background:var(--green);color:#002a10;animation:thr .6s ease-in-out infinite alternate}
+.seat.turn{animation:tp 1s ease-in-out infinite alternate}
+@keyframes tp{to{box-shadow:0 0 0 2.5px var(--green),0 0 22px rgba(48,209,88,.55)}}
 </style>
 </head>
 <body>
@@ -454,6 +469,7 @@ const SFX={
   queen(){tone(140,.9,{type:'sine',v:.5,glide:38});noise(.7,{v:.7,f:300});noise(.35,{v:.35,f:3500,at:.02});tone(587,.35,{type:'sawtooth',v:.07,at:.05,glide:147});tone(293,.6,{type:'square',v:.05,at:.12,glide:73})},
   ouch(){tone(220,.18,{type:'sawtooth',v:.12,glide:110});tone(185,.3,{type:'sawtooth',v:.1,at:.14,glide:82});noise(.25,{v:.35,f:700})},
   moon(){[392,523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>tone(f,.5,{type:'triangle',v:.12,at:i*.09}));noise(.6,{v:.2,f:5000,at:.5})},
+  livrou(){tone(784,.12,{v:.08});tone(1046.5,.22,{v:.08,at:.1})},
   hand(){[523.3,659.3,784].forEach((f,i)=>tone(f,.5,{v:.09,at:i*.09}))},
   win(){[523.3,659.3,784,1046.5].forEach((f,i)=>tone(f,.6,{v:.1,at:i*.12}));tone(1318.5,.9,{v:.07,at:.5})},
   lose(){[392,349.2,311.1].forEach((f,i)=>tone(f,.45,{type:'triangle',v:.12,at:i*.16}))},
@@ -617,11 +633,11 @@ function sounds(){
     setTimeout(()=>{
       if(q){SFX.boom();setTimeout(SFX.sad,350);if(L.w===m)buzz([120,80,200])}
       else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},q&&qLast?1500:800)}
-  if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.relief();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
-  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);tone(784,.12,{v:.07});tone(1046.5,.2,{v:.07,at:.1});setTimeout(()=>d.remove(),2200)},900);
+  if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.livrou();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
+  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);SFX.livrou();setTimeout(()=>d.remove(),2200)},900);
   {const a=moonBy(p),b=moonBy(g);if(b>=0&&a<0)setTimeout(()=>{SFX.alarm();buzz([60,60,60,60,60])},1400);else if(a>=0&&b<0&&g.phase==='play')setTimeout(()=>{SFX.blocked();toast('Travado! Já ninguém faz tudo')},1400)}
   if(g.phase==='play'&&g.turn===m&&(p.turn!==m||p.phase!=='play')){setTimeout(()=>{SFX.turn();buzz(20)},g.trick.length?500:4500)}
-  if(g.phase==='sum'&&p.phase!=='sum'){setTimeout(()=>{if(g.over){const best=Math.min(...g.scores);(m>=0&&g.scores[m]===best?SFX.win:SFX.lose)()}else if(g.notes&&g.notes.some(n=>n.startsWith('Fez')))SFX.moon();else SFX.hand()},4600)}}
+  if(g.phase==='sum'&&p.phase!=='sum'){setTimeout(()=>{if(g.over){const best=Math.min(...g.scores);(m>=0&&g.scores[m]===best?SFX.win:SFX.lose)()}else{const d=m>=0?g.scores[m]-p.scores[m]:0,mo=g.notes&&g.notes.some(n=>n.startsWith('Fez'));if(m<0)(mo?SFX.moon:SFX.hand)();else if(mo&&d===0)SFX.moon();else if(d===0)SFX.relief();else if(d<=3)SFX.hand();else if(d<10)SFX.lose();else SFX.sad()}},4600)}}
 
 /* ================= ecrãs ================= */
 function renderHome(){
@@ -727,7 +743,7 @@ function renderGame(){
   const mb=moonBy(g);
   const W=g.won||[0,0,0,0],vz=i=>W[i]?`<span class="vz ok">✓ ${W[i]} mão${W[i]>1?'s':''}</span>`:`<span class="vz no">por livrar</span>`;
   const seat=i=>{const x=s[i],turn=!holding&&g.phase==='play'&&g.turn===i,off=!x.bot&&!alive(x.id);
-    return `<div data-i="${i}" class="seat s-${pos(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}"><div class="ring">${avatar(x,i)}</div><div class="tx"><div class="nm">${nm(i)}${off?' · saiu':''}</div>${vz(i)}<div class="pts"><b>${g.scores[i]}</b> pts${g.taken[i]?` · <i>+${g.taken[i]}</i>`:''}${i===g.dealer?' · dá':''}${bomb(g.scores[i]/g.target)}</div></div>${boomAt===i?burst():''}</div>`};
+    return `<div data-i="${i}" class="seat s-${pos(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}"><div class="ring">${avatar(x,i)}</div><div class="tx"><div class="nm">${nm(i)}${off?' · saiu':''}${i===g.dealer?' <small class="dl">dá</small>':''}</div><div class="sc"><b class="tot">${g.scores[i]}</b><span class="rd ${g.taken[i]?'hot':''}">${g.taken[i]?'+'+g.taken[i]:'0'}<small>ronda</small></span>${bomb(g.scores[i]/g.target)}</div>${turn?'<span class="vz go">a jogar…</span>':vz(i)}</div>${boomAt===i?burst():''}</div>`};
   const tcard=(x,k)=>`<div class="tc t-${pos(x.s)}${k===wi?' win':wi>=0?' lose':''}${fresh.includes(x.c)?' in':''}">${cardHTML(x.c)}${k===wi&&g.last.p?`<span class="float ${g.last.t.some(y=>y.c===QC)?'q':''}">+${g.last.p}</span>`:''}</div>`;
   const myH=m>=0?g.hands[m]:[],mine=!holding&&!dealing&&g.phase==='play'&&g.turn===m,ok=mine?legal(myH,g.trick,g.tricks===0):[],n=myH.length;
   let stat='',cls='';
@@ -741,7 +757,7 @@ function renderGame(){
     else stat='Vez de '+nm(g.turn)}
   else stat=g.over?'Fim da partida':'Fim da ronda';
   $('app').innerHTML=`${nav(local?'Treino':'Sala '+esc(code),'Ronda '+g.hand+' · até '+g.target+' pontos')}
-  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft">${!W[m]&&g.tricks>=6&&g.phase==='play'?'<span class="vz warn">Ainda não livraste! +10</span> ':vz(m)+' '}Tu · <b style="color:#fff">${g.scores[m]}</b> pts${g.taken[m]?` · <span style="color:#ff8a80;font-weight:700">+${g.taken[m]} nesta ronda</span>`:''}${m===g.dealer?' · dás':''} ${bomb(g.scores[m]/g.target)}${boomAt===m?burst():''}</div>`:''}</div>
+  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft">${!W[m]&&g.tricks>=6&&g.phase==='play'?'<span class="vz warn">Ainda não livraste! +10</span> ':vz(m)+' '}<span class="sc me">Tu <b class="tot">${g.scores[m]}</b><span class="rd ${g.taken[m]?'hot':''}">${g.taken[m]?'+'+g.taken[m]:'0'}<small>ronda</small></span>${bomb(g.scores[m]/g.target)}</span>${m===g.dealer?' <small class="dl">dás</small>':''}${boomAt===m?burst():''}</div>`:''}</div>
   ${mb>=0?`<div class="alert"><span>${mb===m?'Estás a fazer tudo!':esc(s[mb].name)+' está a tentar fazer tudo!'}</span><b>${g.taken[mb]}/20</b></div>`:''}<div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Mãos (${(g.log||[g.last]).length})</button>`:''}</div>
   <div class="hand ${dealing?'dealing':''}" id="hand">${myH.map((c,k)=>{const a=(k-(n-1)/2)*2.2,y=Math.abs(k-(n-1)/2)**2*.9,can=ok.includes(c);return `<div class="w" style="--d:${(k*.29+.1).toFixed(2)}s">${cardHTML(c,mine?(can?'ok':(tips?'no':'nok')):'',`style="--a:${a}deg;--y:${y}px" ${mine?'tabindex="0" role="button"':''}`)}</div>`}).join('')}</div>
   ${g.phase==='sum'&&!holding?summary(g,s,m):sheet==='score'?scoreSheet(g,s):sheet==='last'&&g.last?lastSheet(g,s,m,nm):''}`;
