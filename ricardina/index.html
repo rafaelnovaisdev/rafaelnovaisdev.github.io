@@ -453,7 +453,7 @@ html,body{forced-color-adjust:none}
 .fire .ring{position:relative}
 .fl{position:absolute;left:-4%;right:-4%;bottom:-2px;height:45%;z-index:-1;opacity:.9;pointer-events:none;border-radius:inherit;transition:height .6s}
 .fl i{position:absolute;bottom:0;width:34%;height:100%;border-radius:50% 50% 35% 35%/65% 65% 35% 35%;background:radial-gradient(ellipse 50% 70% at 50% 95%,#fff6c0 0%,#ffc21a 22%,#ff6a00 48%,rgba(255,40,0,.55) 62%,transparent 72%);transform-origin:50% 100%;will-change:transform;animation:flk .45s ease-in-out infinite alternate}
-.fl i:nth-child(1){left:-6%;animation-delay:-.1s;height:80%}.fl i:nth-child(2){left:14%;animation-delay:-.3s;animation-duration:.38s}.fl i:nth-child(3){left:33%;animation-delay:-.2s;height:115%}.fl i:nth-child(4){left:52%;animation-delay:-.05s;animation-duration:.5s}.fl i:nth-child(5){left:72%;animation-delay:-.25s;height:90%}.fl i:nth-child(6){display:none}.fl i:nth-child(2){display:none}
+.fl i:nth-child(1){left:-6%;animation-delay:-.1s;height:80%}.fl i:nth-child(2){left:14%;animation-delay:-.3s;animation-duration:.38s}.fl i:nth-child(3){left:33%;animation-delay:-.2s;height:115%}.fl i:nth-child(4){left:52%;animation-delay:-.05s;animation-duration:.5s}.fl i:nth-child(5){left:72%;animation-delay:-.25s;height:90%}.fl i:nth-child(6){display:none}
 @keyframes flk{0%{transform:scale(1,1) skewX(0)}50%{transform:scale(.9,1.15) skewX(4deg)}100%{transform:scale(1.08,.85) skewX(-4deg)}}
 .fire.f1,#app.game .seat.fire.f1{box-shadow:0 0 0 1.5px rgba(255,120,0,.6),0 0 18px rgba(255,90,0,.35)}
 .fire.f2,#app.game .seat.fire.f2{box-shadow:0 0 0 2px #ff7a00,0 0 26px rgba(255,90,0,.6);background:rgba(90,20,0,.45)}
@@ -650,6 +650,28 @@ html,body{forced-color-adjust:none}
 @media (orientation:landscape) and (max-height:600px){#app.game .tc,#app.game .deck,#app.game .fly{top:calc(50% - 22px)!important}}
 @media (orientation:portrait){#app.game .felt .seat,#app.game .felt .mt{height:150px;min-height:0}}
 @media (orientation:portrait) and (max-height:760px){#app.game .felt .seat,#app.game .felt .mt{height:128px}}
+
+/* ===== ecrã de jogo cabe sempre no ecrã (todos os browsers) ===== */
+html,body{overscroll-behavior:none}
+@media not all and (orientation:landscape) and (max-height:600px){
+ #app.game{max-width:560px;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:calc(var(--sat) + 4px) 10px 0}
+ #app.game .nav{margin:calc(-1*(var(--sat) + 4px)) -10px 0;padding-top:calc(var(--sat) + 4px);flex:none}
+ #app.game .felt{flex:1 1 auto;height:auto!important;min-height:0;margin:6px -2px 0;container-type:size}
+ #app.game .bar{flex:none;margin:8px 0 0;min-height:34px}
+ #app.game .hand{flex:none;padding:12px 4px calc(var(--sab) + 10px);--cw:min(74px,calc((100vw - 24px)/6.2),9.5vh)}
+ #app.game .felt .seat,#app.game .felt .mt{height:clamp(86px,27cqh,150px)!important;min-height:0!important;width:clamp(72px,24cqw,90px);padding:clamp(4px,1.4cqh,8px) 3px;overflow:hidden}
+ #app.game .felt .seat .av,#app.game .felt .mt .av{width:clamp(22px,6.5cqh,36px);height:clamp(22px,6.5cqh,36px);font-size:clamp(10px,2.6cqh,15px)}
+ #app.game .felt .sc2 b{font-size:clamp(13px,3.6cqh,18px)}
+ #app.game .felt .sc2 small{font-size:clamp(6px,1.5cqh,7.5px)}
+ #app.game .felt .seat .nm,#app.game .felt .mt .nm{font-size:clamp(10px,2.3cqh,12px)}
+ #app.game .felt .pc i{height:clamp(14px,3.6cqh,20px);font-size:clamp(9px,2.2cqh,11px)}
+ #app.game .felt .seat.s-t{top:8px}
+ #app.game .felt .seat.s-l,#app.game .felt .seat.s-r{top:50%}
+ #app.game .felt .ft{bottom:8px}
+ #app.game .tc,#app.game .deck,#app.game .fly{top:50%!important}
+ #app.game .tc .card{--w:clamp(36px,min(10.5cqh,15cqw),58px)!important}
+ #app.game .pool{top:8px;left:8px;padding:clamp(3px,1cqh,6px) clamp(6px,2cqw,10px)}#app.game .pool b{font-size:clamp(18px,5.5cqh,30px)}#app.game .pool .pq{margin-top:clamp(2px,.8cqh,5px)}
+}
 </style>
 </head>
 <body>
