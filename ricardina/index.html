@@ -568,7 +568,7 @@ html,body{forced-color-adjust:none}
 @media (orientation:landscape) and (max-height:600px){.pool{top:8px;left:10px;padding:4px 8px}.pool b{font-size:24px}}
 
 .lstat{flex-wrap:wrap;row-gap:8px}
-.lstat>b{flex:1;min-width:0;font-size:14px;line-height:1.05;overflow-wrap:anywhere}
+.lstat>b{flex:1;min-width:0;font-size:14px;line-height:1.05}
 .lstat .rdyb{order:5;width:100%;justify-content:center;padding:6px 10px}
 .lstat .rdyb .rl{font-size:18px}
 .lstat:has(.rdyb)::before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:#ffb340;box-shadow:0 0 0 4px rgba(255,179,64,.2)}
@@ -593,6 +593,12 @@ html,body{forced-color-adjust:none}
 .splash .steam{position:absolute;bottom:10%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.85),rgba(255,255,255,0) 70%);animation:steam 1.4s ease-out both}
 @keyframes steam{from{transform:translateY(0) scale(calc(var(--s)*.4));opacity:0}25%{opacity:.95}to{transform:translateY(-90px) scale(calc(var(--s)*2.2));opacity:0}}
 .splash .pss{position:absolute;left:50%;top:50%;translate:-50% -50%;font-family:var(--sport);font-style:italic;font-weight:800;font-size:24px;color:#fff;text-shadow:0 0 0 #0a84ff,2px 2px 0 #0a84ff,-2px -2px 0 #0a84ff,2px -2px 0 #0a84ff,-2px 2px 0 #0a84ff;white-space:nowrap;animation:lv 1.6s cubic-bezier(.2,.9,.3,1.2) both}
+.lrb{display:flex;align-items:center;gap:12px;width:100%;margin-top:14px;padding:10px 14px;border-radius:16px;text-align:left;background:var(--glass);border:2px solid rgba(255,255,255,.07);box-shadow:0 4px 0 rgba(0,0,0,.28)}
+.lrb:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.lrb>span:first-child{font-size:26px}
+.lrb b{display:block;font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:18px}
+.lrb small{color:var(--ink2);font-size:13px}
+.codechip i{display:none}.codechip::after{content:'↗';font-weight:900;font-size:16px;margin-left:2px}
 </style>
 </head>
 <body>
@@ -1021,7 +1027,7 @@ function renderRooms(){
     :`<div class="empty">Ainda não há salas abertas. Cria uma e manda o link.</div>`;
   el.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{if(!(ls.get('ric-nome')||'').trim()){$('nm').focus();toast('Escreve o teu nome primeiro');return}joinRoom(b.dataset.j)})}
 function renderWait(t){$('app').innerHTML=`<div class="nav"><div class="navl"><button class="ib" id="back" aria-label="Voltar">${IC.back}</button></div><div class="ttl"><b>Ricardina</b></div><div></div></div><div style="display:grid;place-items:center;height:60vh;color:var(--ink2)">${esc(t)}</div>`;$('back').onclick=goHome}
-let lastStatus=null,lobIds=null,wantReady=null,wantNx=null,wantSeen=null,healT=null;
+let lobbySheet=false,lastStatus=null,lobIds=null,wantReady=null,wantNx=null,wantSeen=null,healT=null;
 function heal(now){if(!room||local||view!=='room')return;const g=room.g,i=mySeat();let f=null;
   if(room.status==='lobby'&&i>=0&&wantReady&&wantReady.t===room.target&&!!room.seats[i].ready!==wantReady.v)f=n=>{const k=n.seats.findIndex(x=>x.id===me);if(k>=0)n.seats[k]={...n.seats[k],ready:wantReady.v}};
   else if(room.status==='playing'&&g&&g.phase==='sum'&&!g.over&&wantNx===(g.id||'')+':'+g.hand&&!(g.nx||[]).includes(me))f=n=>{n.g.nx=[...new Set([...(n.g.nx||[]),me])]};
@@ -1045,18 +1051,24 @@ function renderLobby(){
   const s=seats(),i=mySeat(),full=s.every(x=>x.id),seated=i>=0,humans=s.filter(x=>x.id&&!x.bot),allReady=humans.every(x=>x.ready),meReady=seated&&s[i].ready;
   const L=room.lastRes;
   const free=s.filter(x=>!x.id).length,wait=humans.filter(x=>!x.ready).length,lst=free?['wt',free===1?'Falta 1 jogador':'Faltam '+free+' jogadores']:wait?['cf',wait===1?'Falta 1 confirmar':wait+' por confirmar']:['ok','Tudo pronto · bora!'];
+  const hadSheet=!!document.querySelector('#app .sheet');
   $('app').innerHTML=`${nav('Mesa de '+esc(room.hostName||'?'),'Até '+esc(room.target)+' pontos')}
   <div class="lstat ${lst[0]}">${seated?`<button class="rdyb ${meReady?'on':''}" id="ready" aria-pressed="${!!meReady}"><span class="ck">${meReady?'✓':''}</span><span class="rl">${meReady?'Pronto':'Estou pronto?'}</span></button>`:'<span class="dot"></span>'}<b>${lst[1]}</b><button class="codechip" id="share"><span>Código</span><b>${esc(code)}</b><i>Convidar</i></button><button class="xb" id="xclose" aria-label="${room.host===me?'Fechar sala':'Sair da sala'}">✕</button></div>
   ${miniTable(s,i)}
-  ${L?`<div class="sh">Última partida</div><div class="group lastres">${L.map((r,k)=>`<div class="rowi"><span class="rk g${Math.min(k+1,4)}">${k+1}</span><span class="grow lab">${esc(r.name)}</span><b class="sc2">${esc(r.score)}</b></div>`).join('')}</div>`:''}
   <div class="sh">Jogadores · ${s.filter(x=>x.id).length}/4</div>
   <div class="group">${s.map((x,k)=>`<div class="rowi">${x.id?avatar(x,k):'<div class="av" style="background:var(--glass2);color:var(--ink3)">+</div>'}
     <span class="grow"><span class="lab">${x.id?esc(x.name)+(x.id===me?' (tu)':''):'<span style="color:var(--ink3)">Lugar livre</span>'}</span><div class="tag">${x.bot?'<span class="rdy">Bot · pronto</span>':x.id?(!alive(x.id)?'A ligar…':x.ready?'<span class="rdy">✓ Pronto</span>':'<span class="nrdy">À espera</span>'):'Convida alguém ou junta um bot'}</div></span>
     ${seated&&!x.id?`<button class="pillb" data-bot="${k}">+ Bot</button>`:''}${seated&&x.bot?`<button class="pillb red" data-rm="${k}">Tirar</button>`:''}${room.host===me&&x.id&&!x.bot&&x.id!==me?`<button class="pillb red" data-kick="${k}">Expulsar</button>`:''}</div>`).join('')}</div>
   ${seated?`<div class="sh">Pontos para acabar</div><div class="group"><div class="rowi"><span class="grow lab">Joga-se até</span><div class="seg" id="lseg"><span class="knob" style="transform:translateX(${Math.max(0,[30,50,100].indexOf(+room.target))*100}%)"></span>${[30,50,100].map(v=>`<button data-v="${v}" style="color:${v===+room.target?'#fff':'var(--ink2)'}">${v}</button>`).join('')}</div></div></div>`:''}
   <div class="stack">${seated?`<button class="btn" id="start" ${full&&allReady?'':'disabled'}>${!full?'Faltam '+s.filter(x=>!x.id).length+' jogadores':!allReady?'À espera que todos estejam prontos':'Começar partida'}</button>`:'<div class="empty" style="text-align:center">A sala está cheia. Estás a ver.</div>'}</div>
-  <p class="foot">Quem abrir o link entra logo. Ninguém precisa de conta.</p>`;
+  ${L?`<button class="lrb" id="lastres"><span>🏆</span><span class="grow"><b>Última partida</b><small>Ganhou ${esc(L[0].name)} · ${esc(L[0].score)} pts</small></span><span class="chev">›</span></button>`:''}
+  <p class="foot">Quem abrir o link entra logo. Ninguém precisa de conta.</p>
+  ${L&&lobbySheet?`<div class="dim" id="ldim"><div class="sheet"><div class="grab"></div><h2>Última partida</h2><p class="tag" style="margin:0 0 8px">Menos pontos ganha.</p><div class="group">${L.map((r,k)=>`<div class="rowi"><span class="md" style="font-size:24px;width:32px;text-align:center">${['🥇','🥈','🥉','💩'][k]||''}</span><span class="grow lab">${esc(r.name)}</span><b style="font-family:var(--sport);font-size:22px">${esc(r.score)}</b></div>`).join('')}</div><div class="stack"><button class="btn gray" id="lclose">Fechar</button></div></div></div>`:''}`;
   bindNav();
+  if(hadSheet){const sh=document.querySelector('#app .sheet');if(sh){sh.classList.add('still');sh.parentElement.classList.add('still')}}
+  if($('lastres'))$('lastres').onclick=()=>{lobbySheet=true;render()};
+  if($('lclose'))$('lclose').onclick=()=>{lobbySheet=false;render()};
+  if($('ldim'))$('ldim').onclick=e=>{if(e.target.id==='ldim'){lobbySheet=false;render()}};
   $('xclose').onclick=()=>{if(room.host===me){if(!confirm('Fechar a sala para todos?'))return;const n=clone(room);n.status='closed';write(n);goHome()}else leave()};
   $('share').onclick=async()=>{try{if(navigator.share){await navigator.share({title:'Ricardina',text:'Anda jogar Ricardina! Sala '+code,url:link()});return}}catch(e){if(e.name==='AbortError')return}
     try{await navigator.clipboard.writeText(link());toast('Link copiado')}catch(e){toast(link())}};
