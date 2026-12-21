@@ -599,6 +599,15 @@ html,body{forced-color-adjust:none}
 .lrb b{display:block;font-family:var(--sport);font-style:italic;font-weight:800;text-transform:uppercase;font-size:18px}
 .lrb small{color:var(--ink2);font-size:13px}
 .codechip i{display:none}.codechip::after{content:'↗';font-weight:900;font-size:16px;margin-left:2px}
+
+.splash.burnt .drop{background:radial-gradient(circle at 35% 30%,#ffd29a,#ff7a1a 50%,#7a2a00)}
+.splash.burnt .wave{border-color:#ff9f0a}
+.splash.burnt .steam{background:radial-gradient(circle,rgba(70,60,55,.9),rgba(40,35,30,0) 70%)}
+.splash.burnt .pss{font-size:22px;text-shadow:2px 2px 0 #b33a00,-2px -2px 0 #b33a00,2px -2px 0 #b33a00,-2px 2px 0 #b33a00}
+.splash.burnt .pss em{font-style:normal;color:#ffd60a}
+.livre.burnt{background:linear-gradient(135deg,#ff9f0a,#c2410c)!important}
+.livrou.burnt{background:linear-gradient(135deg,#ff9f0a,#c2410c)!important}
+.eu{color:var(--ink2);font-size:11px}
 </style>
 </head>
 <body>
@@ -698,10 +707,10 @@ const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k
 const clone=o=>JSON.parse(JSON.stringify(o));
 let me=ls.get('ric-id');if(!me){me='u'+Math.random().toString(36).slice(2,10);ls.set('ric-id',me)}
 const myName=()=>((ls.get('ric-nome')||'').trim()||'Jogador').slice(0,14);
-function splash(sel){const el=document.querySelector(sel);if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='splash';d.style.left=r.left+'px';d.style.top=r.top+'px';d.style.width=r.width+'px';d.style.height=r.height+'px';
+function splash(sel,pts=0){const el=document.querySelector(sel);if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='splash';d.style.left=r.left+'px';d.style.top=r.top+'px';d.style.width=r.width+'px';d.style.height=r.height+'px';
   let h='<div class="wave"></div>';for(let k=0;k<10;k++){const a=(k/10)*Math.PI*2+Math.random()*.4,dist=40+Math.random()*40;h+=`<i class="drop" style="--dx:${(Math.cos(a)*dist).toFixed(0)}px;--dy:${(Math.sin(a)*dist-20).toFixed(0)}px;--r:${(a*57.3+90).toFixed(0)}deg;animation-delay:${(Math.random()*.08).toFixed(2)}s"></i>`}
   for(let k=0;k<6;k++)h+=`<b class="steam" style="left:${10+k*15+Math.random()*6}%;animation-delay:${(.15+k*.06).toFixed(2)}s;--s:${(.7+Math.random()*.7).toFixed(2)}"></b>`;
-  d.innerHTML=h+'<span class="pss">PSSHH!</span>';document.body.appendChild(d);SFX.douse();setTimeout(()=>d.remove(),1900)}
+  if(pts)d.classList.add('burnt');d.innerHTML=h+(pts?`<span class="pss">Livrou… <em>+${pts}</em></span>`:'<span class="pss">PSSHH!</span>');document.body.appendChild(d);SFX.douse();if(pts)setTimeout(()=>{tone(392,.35,{type:'triangle',v:.08});tone(311,.6,{type:'triangle',v:.08,at:.3})},500);setTimeout(()=>d.remove(),1900)}
 function stamp(h,c=''){const f=document.querySelector('#app .felt'),d=document.createElement('div');d.className='stp '+c;d.innerHTML=h;if(f){const r=f.getBoundingClientRect();d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.top+r.height*.5)+'px'}document.body.appendChild(d);setTimeout(()=>d.remove(),2500)}
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),3000)}
 const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
@@ -935,7 +944,7 @@ function recordHist(g,p,m){
   const H=hGet();if(H.some(x=>x.id===gid))return;
   const o=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]),s=seats();
   H.unshift({id:gid,t:Date.now(),mode:local?'Treino':'Sala '+code,target:g.target,place:o.indexOf(m)+1,score:g.scores[m],
-    players:o.map(i=>({n:i===m?'Tu':s[i].name,s:g.scores[i],bot:!!s[i].bot,me:i===m})),
+    players:o.map(i=>({n:s[i].name,s:g.scores[i],bot:!!s[i].bot,me:i===m})),
     rounds:cur.rounds.length,livrou:cur.rounds.filter(r=>r.liv).length,dama:cur.rounds.filter(r=>r.dama).length,tudo:cur.rounds.filter(r=>r.tudo).length});
   ls.set(HK,JSON.stringify(H.slice(0,300)));ls.set(CK,'null')}
 function renderHist(){
@@ -946,7 +955,7 @@ function renderHist(){
   const dt=t=>{const d=new Date(t);return d.toLocaleDateString('pt-PT',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})};
   $('app').innerHTML=`<div class="nav"><div class="navl"><button class="ib" id="hback" aria-label="Voltar">${IC.back}</button></div><div class="ttl"><b>O meu histórico</b><div>Guardado neste telemóvel</div></div><div class="navl"></div></div>
   ${n?`<div class="hgrid">${st(n,'jogos')}${st(wins,'vitórias','g')}${st(Math.round(wins/n*100)+'%','a ganhar','g')}${st(pod,'pódios')}${st(last,'vezes último','r')}${st((sum('score')/n).toFixed(1),'pontos/jogo')}${st(sum('dama'),'damas comidas','r')}${st(sum('tudo'),'fez tudo','y')}${st(rd?Math.round(sum('livrou')/rd*100)+'%':'–','rondas livradas')}</div>
-  <div class="sh">Jogos</div><div class="group">${H.map(x=>`<div class="rowi hrow"><span class="md">${md[x.place]||''}</span><span class="grow"><span class="lab">${x.place}.º · ${x.score} pts</span><div class="tag">${esc(x.mode)} · até ${x.target} · ${dt(x.t)}</div><div class="tag">${x.players.map(p=>(p.me?'<b>Tu</b>':esc(p.n))+' '+p.s).join(' · ')}</div></span></div>`).join('')}</div>
+  <div class="sh">Jogos</div><div class="group">${H.map(x=>`<div class="rowi hrow"><span class="md">${md[x.place]||''}</span><span class="grow"><span class="lab">${x.place}.º · ${x.score} pts</span><div class="tag">${esc(x.mode)} · até ${x.target} · ${dt(x.t)}</div><div class="tag">${x.players.map(p=>(p.me?'<b>'+esc(p.n)+'</b>':esc(p.n))+' '+p.s).join(' · ')}</div></span></div>`).join('')}</div>
   <div class="stack"><button class="btn gray" id="hexp">Exportar dados</button><button class="btn gray" id="hdel" style="color:#ff6b6b">Apagar histórico</button></div>`
   :`<div class="empty" style="text-align:center;margin-top:40px">Ainda não acabaste nenhum jogo.<br>Joga um até ao fim e aparece aqui.</div>`}`;
   $('hback').onclick=()=>{view='home';renderHome()};
@@ -966,9 +975,9 @@ function sounds(){
     setTimeout(()=>{
       if(q&&qBy===L.w){SFX.boom();setTimeout(SFX.titanic,300);setTimeout(()=>stamp('🚢 Afundou-se!','sea'),400);setTimeout(SFX.heaven,6400);if(L.w===m)buzz([300,100,300,100,600])}else if(q){SFX.boom();setTimeout(SFX.sad,350);setTimeout(SFX.heaven,2600);if(L.w===m)buzz([120,80,200])}
       else if(L.p>=4){SFX.ouch();if(L.w===m)buzz([40,40,40])}else if(L.p){SFX.pts();if(L.w===m)buzz(30)}else SFX.trick()},q&&qLast?1500:800)}
-  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(!p.won[i]&&g.won[i])setTimeout(()=>splash(i===m?'#app .mt':'.seat[data-i="'+i+'"]'),350);
-  if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.livrou();buzz([30,40,30]);const d=document.createElement('div');d.className='livre';d.textContent='Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
-  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou';d.textContent='Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);SFX.livrou();setTimeout(()=>d.remove(),2200)},900);
+  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(!p.won[i]&&g.won[i])setTimeout(()=>splash(i===m?'#app .mt':'.seat[data-i="'+i+'"]',g.last&&g.last.w===i?g.last.p:0),350);
+  if(p.won&&g.won&&p.hand===g.hand&&!p.won[m]&&g.won[m]){setTimeout(()=>{SFX.livrou();buzz([30,40,30]);const d=document.createElement('div');d.className='livre'+(g.last&&g.last.w===m&&g.last.p?' burnt':'');d.textContent=g.last&&g.last.w===m&&g.last.p?'Livrei… +'+g.last.p:'Livrei!';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)},900)}
+  if(p.won&&g.won&&p.hand===g.hand)for(let i=0;i<4;i++)if(i!==m&&!p.won[i]&&g.won[i])setTimeout(()=>{const el=document.querySelector('.seat[data-i="'+i+'"]');if(!el)return;const r=el.getBoundingClientRect(),d=document.createElement('div');d.className='livrou'+(g.last&&g.last.w===i&&g.last.p?' burnt':'');d.textContent=g.last&&g.last.w===i&&g.last.p?'Livrou… +'+g.last.p:'Livrou!';d.style.left=(r.left+r.width/2)+'px';d.style.top=(r.bottom+4)+'px';document.body.appendChild(d);SFX.livrou();setTimeout(()=>d.remove(),2200)},900);
   {const a=moonBy(p),b=moonBy(g);if(b>=0&&a<0)setTimeout(()=>{SFX.alarm();stamp(b===m?'Vais a tudo!':esc(room.seats[b].name)+' vai a tudo!','moon');buzz([60,60,60,60,60])},1400);else if(a>=0&&b<0&&g.phase==='play')setTimeout(()=>{SFX.blocked();setTimeout(SFX.heaven,400);const L=g.last,who=L&&L.p&&L.w!==a?L.w:-1,n=i=>i===m?'Tu':esc(room.seats[i].name);const d=document.createElement('div');d.className='trav';d.innerHTML=`<div class="tt">🛡️ Travado!</div><div class="ts">${who>=0?(who===m?'Travaste o '+n(a):a===m?n(who)+' travou-te':n(who)+' travou o '+n(a)):(a===m?'Já não fazes tudo':n(a)+' já não faz tudo')}</div>`;document.body.appendChild(d);if(who===m)buzz([30,40,30]);setTimeout(()=>d.remove(),2600)},1400)}
   if(g.phase==='play'&&g.turn===m&&(p.turn!==m||p.phase!=='play')){setTimeout(()=>{SFX.turn();buzz(20)},g.trick.length?500:4500)}
   if(g.phase==='sum'&&p.phase!=='sum'){if(!g.over)setTimeout(()=>amen(),3000);setTimeout(()=>{if(g.over){const best=Math.min(...g.scores);SFX.aleluia();setTimeout(m>=0&&g.scores[m]===best?SFX.win:SFX.lose,3600)}else{const d=m>=0?g.scores[m]-p.scores[m]:0,mo=g.notes&&g.notes.some(n=>n.startsWith('Fez'));if(m<0)(mo?SFX.moon:SFX.hand)();else if(mo&&d===0)SFX.moon();else if(d===0)SFX.relief();else if(d<=3)SFX.hand();else if(d<10)SFX.lose();else SFX.sad()}},4600)}}
@@ -1150,10 +1159,10 @@ function lastSheet(g,s,m,nm){const log=(g.log&&g.log.length?g.log:[g.last]).map(
   <div class="stack"><button class="btn gray" id="close">Fechar</button></div></div></div>`}
 function table(g,s,m,withHand){
   const order=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]),last=g.hist[g.hist.length-1]||[0,0,0,0];
-  return `<table><tr><th>Jogador</th>${withHand?'<th class="n">Ronda</th>':''}<th class="n">Total</th></tr>${order.map((i,k)=>`<tr class="${k===0?'lead':''}"><td><span style="display:inline-flex;align-items:center;gap:10px"><span class="rk g${Math.min(k+1,4)}">${k+1}</span>${avatar(s[i],i,1)}<span>${i===m?'Tu':esc(s[i].name)}<div class="meter"><i style="width:${Math.min(100,g.scores[i]/g.target*100)}%"></i></div>${withHand&&g.notes&&g.notes[i]?`<div class="tag" style="color:var(--yellow)">${esc(g.notes[i])}</div>`:''}</span></span></td>${withHand?`<td class="n">+${last[i]}</td>`:''}<td class="n">${g.scores[i]}</td></tr>`).join('')}</table>`}
+  return `<table><tr><th>Jogador</th>${withHand?'<th class="n">Ronda</th>':''}<th class="n">Total</th></tr>${order.map((i,k)=>`<tr class="${k===0?'lead':''}"><td><span style="display:inline-flex;align-items:center;gap:10px"><span class="rk g${Math.min(k+1,4)}">${k+1}</span>${avatar(s[i],i,1)}<span>${esc(s[i].name)}${i===m?' <small class="eu">(tu)</small>':''}<div class="meter"><i style="width:${Math.min(100,g.scores[i]/g.target*100)}%"></i></div>${withHand&&g.notes&&g.notes[i]?`<div class="tag" style="color:var(--yellow)">${esc(g.notes[i])}</div>`:''}</span></span></td>${withHand?`<td class="n">+${last[i]}</td>`:''}<td class="n">${g.scores[i]}</td></tr>`).join('')}</table>`}
 function podium(g,s,m){const o=[0,1,2,3].sort((a,b)=>g.scores[a]-g.scores[b]),L=o[3];
-  return `<div class="podium">${[[o[1],2],[o[0],1],[o[2],3]].map(([i,r])=>`<div class="pod p${r}">${r===1?'<div class="crown">👑</div>':''}${avatar(s[i],i)}<div class="nmx">${i===m?'Tu':esc(s[i].name)}</div><div class="blk">${r}<small>${g.scores[i]} pts</small></div></div>`).join('')}</div>
-  <div class="loser"><div class="pit"><div class="sink">${avatar(s[L],L)}</div><div class="mud"></div><span class="poo p1">💩</span><span class="poo p2">💩</span><span class="poo p3">🪰</span></div><div class="lt"><b>${L===m?'Tu':esc(s[L].name)}</b><span>4.º · ${g.scores[L]} pts</span><i>${L===m?'Foste à merda.':'Foi à merda.'}</i></div></div>`}
+  return `<div class="podium">${[[o[1],2],[o[0],1],[o[2],3]].map(([i,r])=>`<div class="pod p${r}">${r===1?'<div class="crown">👑</div>':''}${avatar(s[i],i)}<div class="nmx">${esc(s[i].name)}</div><div class="blk">${r}<small>${g.scores[i]} pts</small></div></div>`).join('')}</div>
+  <div class="loser"><div class="pit"><div class="sink">${avatar(s[L],L)}</div><div class="mud"></div><span class="poo p1">💩</span><span class="poo p2">💩</span><span class="poo p3">🪰</span></div><div class="lt"><b>${esc(s[L].name)}</b><span>4.º · ${g.scores[L]} pts</span><i>${L===m?'Foste à merda.':'Foi à merda.'}</i></div></div>`}
 function summary(g,s,m){
   const best=Math.min(...g.scores),w=g.scores.indexOf(best),seated=m>=0;
   return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div>
