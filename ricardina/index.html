@@ -579,6 +579,9 @@ html,body{forced-color-adjust:none}
 .fire.f1,#app.game .seat.fire.f1{box-shadow:0 0 0 1.5px rgba(255,120,0,.5),0 0 12px rgba(255,90,0,.25)}
 .safe,#app.game .seat.safe{background:rgba(48,209,88,.16);box-shadow:0 0 0 2px rgba(48,209,88,.75),0 0 16px rgba(48,209,88,.3)}
 #app.game .seat.safe.turn,.mt.safe.turn{box-shadow:0 0 0 2.5px var(--green),0 0 22px rgba(48,209,88,.55)}
+.autob{width:100%;justify-content:center;padding:7px 10px;animation:none!important}
+.autob .rl{font-size:17px;color:#fff}.autob .rl small{font-size:12px;opacity:.7}
+.autob.on .rl{color:#03240f}
 </style>
 </head>
 <body>
@@ -1100,7 +1103,7 @@ function renderGame(){
   document.querySelectorAll('#hand .card.nok').forEach(b=>{b.onclick=()=>{b.classList.remove('shk');void b.offsetWidth;b.classList.add('shk');buzz(30)}});
   document.querySelectorAll('#hand .card.ok').forEach(b=>{const go=()=>act('play',b.dataset.c);b.onclick=go;b.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}}});
   if($('lastb'))$('lastb').onclick=()=>{sheet='last';render()};
-  if($('autonx'))$('autonx').onchange=e=>{autoNext=e.target.checked;ls.set('ric-auto',autoNext?'1':'0');autoKey=null;render()};
+  if($('autonx'))$('autonx').onclick=()=>{autoNext=!autoNext;ls.set('ric-auto',autoNext?'1':'0');autoKey=null;render()};
   if($('nexth'))$('nexth').onclick=()=>{if(local){act('next');return}wantNx=(g.id||'')+':'+g.hand;const n=clone(room);n.g.nx=[...new Set([...(n.g.nx||[]),me])];write(n);SFX.pop()};
   if($('again'))$('again').onclick=()=>{const n=clone(room);n.g=newGame(n.target);write(n)};
   if($('lobby'))$('lobby').onclick=()=>{wantSeen=g.id||'x';const n=clone(room);n.g.seen=[...new Set([...(n.g.seen||[]),me])];write(n);SFX.pop()};
@@ -1125,7 +1128,7 @@ function summary(g,s,m){
   return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div>
   <h2>${g.over?(w===m?'Ganhaste!':'Ganhou '+esc(s[w].name)):'Fim da ronda '+g.hand}</h2><p class="tag" style="margin:0 0 8px">${g.over?'Menos pontos ganha.':(local?'Carrega para continuar.':'Começa quando todos carregarem.')}</p>
   ${g.over?podium(g,s,m):table(g,s,m,true)}
-  <div class="stack">${g.over?(local?'<button class="btn green" id="again">Jogar outra vez</button><button class="btn gray" id="home">Voltar ao início</button>':(()=>{const hs=s.filter(x=>x.id&&!x.bot&&alive(x.id)),sn=hs.filter(x=>(g.seen||[]).includes(x.id)).length;return (g.seen||[]).includes(me)?`<button class="btn gray" disabled>À espera dos outros · ${sn}/${hs.length}</button>`:`<button class="btn green" id="lobby">Continuar</button><p class="tag" style="text-align:center;margin:0">Voltam à sala quando todos carregarem.</p>`})()):(seated?(()=>{if(local)return '<button class="btn" id="nexth">Próxima ronda</button>';const hs=s.filter(x=>x.id&&!x.bot&&alive(x.id)),k=hs.filter(x=>(g.nx||[]).includes(x.id)).length;return (g.nx||[]).includes(me)?`<button class="btn gray" disabled>À espera dos outros · ${k}/${hs.length}</button>`:`<button class="btn" id="nexth">Próxima ronda${k?` · ${k}/${hs.length}`:''}</button>`})()+`<label class="rowi autox"><span class="grow lab">Avançar sozinho <small>(3 s)</small></span><input type="checkbox" class="sw" id="autonx" ${autoNext?'checked':''}></label>`:'')}</div></div></div>`}
+  <div class="stack">${g.over?(local?'<button class="btn green" id="again">Jogar outra vez</button><button class="btn gray" id="home">Voltar ao início</button>':(()=>{const hs=s.filter(x=>x.id&&!x.bot&&alive(x.id)),sn=hs.filter(x=>(g.seen||[]).includes(x.id)).length;return (g.seen||[]).includes(me)?`<button class="btn gray" disabled>À espera dos outros · ${sn}/${hs.length}</button>`:`<button class="btn green" id="lobby">Continuar</button><p class="tag" style="text-align:center;margin:0">Voltam à sala quando todos carregarem.</p>`})()):(seated?(()=>{if(local)return '<button class="btn" id="nexth">Próxima ronda</button>';const hs=s.filter(x=>x.id&&!x.bot&&alive(x.id)),k=hs.filter(x=>(g.nx||[]).includes(x.id)).length;return (g.nx||[]).includes(me)?`<button class="btn gray" disabled>À espera dos outros · ${k}/${hs.length}</button>`:`<button class="btn" id="nexth">Próxima ronda${k?` · ${k}/${hs.length}`:''}</button>`})()+`<button class="rdyb autob ${autoNext?'on':''}" id="autonx"><span class="ck">${autoNext?'✓':''}</span><span class="rl">Avançar sozinho <small>3 s</small></span></button>`:'')}</div></div></div>`}
 function scoreSheet(g,s){
   return `<div class="dim" id="dim"><div class="sheet"><div class="grab"></div><h2>Placar</h2><p class="tag" style="margin:0 0 8px">Até ${g.target} pontos · menos é melhor</p>
   <div class="scroll"><table><tr><th>Ronda</th>${s.map(x=>`<th class="n">${esc(x.name)}</th>`).join('')}</tr>${g.hist.map((h,i)=>`<tr><td>${i+1}</td>${h.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('')}<tr class="lead"><td>Total</td>${g.scores.map(v=>`<td class="n">${v}</td>`).join('')}</tr></table></div>
