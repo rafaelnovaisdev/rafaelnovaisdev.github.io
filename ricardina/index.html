@@ -557,6 +557,28 @@ html,body{forced-color-adjust:none}
 .lstat>b{font-size:15px}
 .xb{width:36px;height:36px;flex:none;border-radius:11px;display:grid;place-items:center;font-size:17px;font-weight:900;color:#fff;background:#ff453a;border:2px solid rgba(0,0,0,.2);box-shadow:0 3px 0 #a3150e}
 .xb:active{transform:translateY(2px);box-shadow:0 1px 0 #a3150e}
+
+.pool{position:absolute;left:12px;top:12px;z-index:2;display:flex;flex-direction:column;align-items:center;padding:6px 10px 7px;border-radius:14px;background:rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.07);line-height:1}
+.pool b{font-family:var(--sport);font-style:italic;font-weight:800;font-size:30px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pool small{font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2);margin-top:2px}
+.pool .pq{display:flex;gap:3px;margin-top:5px}
+.pool .pq i{font-style:normal;font:800 11px/1 var(--sport);background:#fff;color:#d70015;border-radius:4px;padding:3px 4px}
+.pool .pq i.q{color:#111;box-shadow:0 0 0 2px #FCB131}
+.pool.zero{opacity:.5}
+@media (orientation:landscape) and (max-height:600px){.pool{top:8px;left:10px;padding:4px 8px}.pool b{font-size:24px}}
+
+.lstat{flex-wrap:wrap;row-gap:8px}
+.lstat>b{flex:1;min-width:0;font-size:14px;line-height:1.05;overflow-wrap:anywhere}
+.lstat .rdyb{order:5;width:100%;justify-content:center;padding:6px 10px}
+.lstat .rdyb .rl{font-size:18px}
+.lstat:has(.rdyb)::before{content:'';width:10px;height:10px;border-radius:50%;flex:none;background:#ffb340;box-shadow:0 0 0 4px rgba(255,179,64,.2)}
+.lstat.cf:has(.rdyb)::before{background:#ffd60a}.lstat.ok:has(.rdyb)::before{background:#30d158;box-shadow:0 0 0 4px rgba(48,209,88,.25)}
+.codechip span{display:none}
+
+.fire.f1 .fl{height:30%}
+.fire.f1,#app.game .seat.fire.f1{box-shadow:0 0 0 1.5px rgba(255,120,0,.5),0 0 12px rgba(255,90,0,.25)}
+.safe,#app.game .seat.safe{background:rgba(48,209,88,.16);box-shadow:0 0 0 2px rgba(48,209,88,.75),0 0 16px rgba(48,209,88,.3)}
+#app.game .seat.safe.turn,.mt.safe.turn{box-shadow:0 0 0 2.5px var(--green),0 0 22px rgba(48,209,88,.55)}
 </style>
 </head>
 <body>
@@ -1049,9 +1071,9 @@ function renderGame(){
     return cs.length?`<div class="pc">${cs.map(c=>{const r=+c.slice(1);return `<i class="${c===QC?'q':''}">${RK[r]||r}<b>${SY[st(c)]}</b></i>`}).join('')}</div>`:''};
   const tbar=i=>{const on=!holding&&!dealing&&g.phase==='play'&&g.turn===i,el=Math.max(0,(Date.now()-turnT)/1000);return `<div class="tb">${on?`<i style="animation-delay:-${el.toFixed(2)}s"></i>`:''}</div>`};
   const tz=i=>{const r=g.scores[i]/g.target;return r>=.8?'tz3':r>=.6?'tz2':r>=.4?'tz1':''};
-  const fireLv=i=>!W[i]&&g.phase==='play'&&!dealing&&g.tricks>=4?(g.tricks>=8?3:g.tricks>=6?2:1):0,FL='<div class="fl"><i></i><i></i><i></i><i></i><i></i><i></i></div>',fc=i=>{const f=fireLv(i);return f?' fire f'+f:''};
+  const fireLv=i=>!W[i]&&g.phase==='play'&&!dealing?(g.tricks>=7?3:g.tricks>=4?2:1):0,FL='<div class="fl"><i></i><i></i><i></i><i></i><i></i><i></i></div>',fc=i=>{const f=fireLv(i);return f?' fire f'+f:W[i]&&g.phase==='play'?' safe':''};
   const seat=i=>{const x=s[i],turn=!holding&&!dealing&&g.phase==='play'&&g.turn===i,off=!x.bot&&!alive(x.id);
-    return `<div data-i="${i}" class="seat s-${pos(i)}${fc(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}">${fireLv(i)?FL:''}<div class="ring">${avatar(x,i)}</div><div class="nm">${nm(i)}${off?' · saiu':''}</div><div class="sc2"><div class="c r ${g.taken[i]?'hot':''}"><b>${g.taken[i]?'+'+g.taken[i]:'0'}</b><small>ronda</small></div><div class="c ${tz(i)}"><b>${g.scores[i]}</b><small>total</small></div></div><div class="lv ${W[i]?'ok':''}">${W[i]?'✓ livrou':fireLv(i)>=2?'🔥 a arder':'por livrar'}</div>${mb===i?`<div class="mbg">🌙 tudo <b>${g.taken[i]}/20</b></div>`:''}${pc(i)}${tbar(i)}${boomAt===i?burst():''}</div>`};
+    return `<div data-i="${i}" class="seat s-${pos(i)}${fc(i)} ${turn?'turn':''} ${off?'off':''} ${mb===i?'moon':''}">${fireLv(i)?FL:''}<div class="ring">${avatar(x,i)}</div><div class="nm">${nm(i)}${off?' · saiu':''}</div><div class="sc2"><div class="c r ${g.taken[i]?'hot':''}"><b>${g.taken[i]?'+'+g.taken[i]:'0'}</b><small>ronda</small></div><div class="c ${tz(i)}"><b>${g.scores[i]}</b><small>total</small></div></div>${mb===i?`<div class="mbg">🌙 tudo <b>${g.taken[i]}/20</b></div>`:''}${pc(i)}${tbar(i)}${boomAt===i?burst():''}</div>`};
   const tcard=(x,k)=>`<div class="tc t-${pos(x.s)}${k===wi?' win':wi>=0?' lose':''}${fresh.includes(x.c)?' in':''}">${cardHTML(x.c)}${k===wi&&g.last.p?`<span class="float ${g.last.t.some(y=>y.c===QC)?'q':''}">+${g.last.p}</span>`:''}</div>`;
   const myH=m>=0?g.hands[m]:[],mine=!holding&&!dealing&&g.phase==='play'&&g.turn===m,ok=mine?legal(myH,g.trick,g.tricks===0):[],n=myH.length;
   let stat='',cls='';
@@ -1066,7 +1088,7 @@ function renderGame(){
   else stat=g.over?'Fim da partida':'Fim da ronda';
   const shOld=document.querySelector('#app .sheet'),shTop=shOld?shOld.scrollTop:0,shKey=shOld?shOld.querySelector('h2')?.textContent:null;
   $('app').innerHTML=`${nav(local?'Treino':'Mesa de '+esc(room.hostName||'?'),(local?'':esc(code)+' · ')+'Ronda '+g.hand+' · até '+g.target+' pontos')}
-  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft"><div class="mt${fc(m)} ${!holding&&!dealing&&g.phase==='play'&&g.turn===m?'turn':''} ${mb===m?'moon':''}">${fireLv(m)?FL:''}<div class="ring">${avatar(s[m],m)}</div><div class="mtx"><div class="nm">Tu</div>${!W[m]&&g.tricks>=6&&g.phase==='play'?'<div class="lv warn">Ainda não livraste! +10</div>':`<div class="lv ${W[m]?'ok':''}">${W[m]?'✓ livraste':'por livrar'}</div>`}</div><div class="sc2"><div class="c r ${g.taken[m]?'hot':''}"><b>${g.taken[m]?'+'+g.taken[m]:'0'}</b><small>ronda</small></div><div class="c ${tz(m)}"><b>${g.scores[m]}</b><small>total</small></div></div>${mb===m?`<div class="mbg">🌙 tudo <b>${g.taken[m]}/20</b></div>`:''}${pc(m)}${tbar(m)}</div>${boomAt===m?burst():''}</div>`:''}</div>
+  <div class="felt" style="--pr:${g.phase==='play'&&!g.qOut&&!trick.some(x=>x.c===QC)?(g.tricks/(HAND-1)).toFixed(2):0}">${(()=>{const cs=LG.flatMap(L=>L.t.map(x=>x.c)),hl=10-cs.filter(c=>st(c)==='H').length,ql=!cs.includes(QC),left=hl+(ql?10:0);return g.phase==='play'&&!dealing?`<div class="pool ${left?'':'zero'}"><b>${left}</b><small>na mesa</small><div class="pq">${ql?'<i class="q">Q♣</i>':''}<i>♥×${hl}</i></div></div>`:''})()}${[0,1,2,3].filter(i=>i!==m).map(seat).join('')}${dealing?dealFX(g,pos):trick.map(tcard).join('')}${m>=0?`<div class="ft"><div class="mt${fc(m)} ${!holding&&!dealing&&g.phase==='play'&&g.turn===m?'turn':''} ${mb===m?'moon':''}">${fireLv(m)?FL:''}<div class="ring">${avatar(s[m],m)}</div><div class="mtx"><div class="nm">Tu</div></div><div class="sc2"><div class="c r ${g.taken[m]?'hot':''}"><b>${g.taken[m]?'+'+g.taken[m]:'0'}</b><small>ronda</small></div><div class="c ${tz(m)}"><b>${g.scores[m]}</b><small>total</small></div></div>${mb===m?`<div class="mbg">🌙 tudo <b>${g.taken[m]}/20</b></div>`:''}${pc(m)}${tbar(m)}</div>${boomAt===m?burst():''}</div>`:''}</div>
   <div class="bar"><span class="pill ${cls}" id="stat" aria-live="polite">${stat}</span>${g.last&&!holding?`<button class="pillb" id="lastb">Mãos (${(g.log||[g.last]).length})</button>`:''}</div>
   <div class="hand ${dealing?'dealing':''}" id="hand">${myH.map((c,k)=>{const a=(k-(n-1)/2)*2.2,y=Math.abs(k-(n-1)/2)**2*.9,can=ok.includes(c);return `<div class="w" style="--d:${(k*.29+.1).toFixed(2)}s">${cardHTML(c,mine?(can?'ok':(tips?'no':'nok')):'',`style="--a:${a}deg;--y:${y}px" ${mine?'tabindex="0" role="button"':''}`)}</div>`}).join('')}</div>
   ${g.phase==='sum'&&!holding?summary(g,s,m):sheet==='score'?scoreSheet(g,s):sheet==='last'&&g.last?lastSheet(g,s,m,nm):''}`;
