@@ -741,7 +741,7 @@ const PW={14:10,7:9,13:8,11:7,12:6,6:5,5:4,4:3,3:2,2:1},pw=c=>PW[rk(c)];
 function sortH(h){return h.sort((a,b)=>ORD.indexOf(st(a))-ORD.indexOf(st(b))||pw(b)-pw(a))}
 function legal(h,t,first){
   if(t.length){const L=st(t[0].c),f=h.filter(c=>st(c)===L);if(f.length)return f}
-  if(first){const n=h.filter(c=>st(c)!=='H');if(n.length)return n}
+  if(first&&!t.length){const n=h.filter(c=>st(c)!=='H');if(n.length)return n}
   return h.slice()}
 function winIdx(t){const L=st(t[0].c);let b=0;t.forEach((x,i)=>{if(st(x.c)===L&&pw(x.c)>pw(t[b].c))b=i});return b}
 function deal(g){const d=[];for(const s of ORD)for(let r=2;r<=14;r++)if(r<8||r>10)d.push(s+r);shuffle(d);g.hands=[0,1,2,3].map(i=>sortH(d.slice(i*HAND,i*HAND+HAND)));g.trick=[];g.taken=[0,0,0,0];g.tricks=0;g.nx=[];g.turn=(g.dealer+1)%4;g.phase='play';g.last=null;g.broken=false;g.qOut=false;g.won=[0,0,0,0];g.notes=null;g.log=[]}
@@ -1120,7 +1120,7 @@ function renderHome(){
     <li>Ordem das cartas: <b>A, 7, K, J, Q, 6, 5, 4, 3, 2</b>.</li>
     <li>É obrigatório <b>assistir ao naipe</b>. Leva a mão a carta mais alta do naipe que saiu.</li>
     <li><b>Copas não cortam</b>: não são trunfo. Se não tens o naipe, podes deitar copas (ou a dama de paus) para dar pontos a quem leva.</li>
-    <li>Na <b>primeira mão</b> de cada ronda <b>não se jogam copas</b> (nem a sair, nem a deitar), a não ser que só tenhas copas. Depois, copas à vontade.</li>
+    <li>Na <b>primeira mão</b> de cada ronda <b>não se pode sair a copas</b> (a não ser que só tenhas copas). Quem não tem o naipe pode logo deitar copas ou a dama de paus.</li>
     <li>Quem leva a mão joga primeiro a seguir. A saída da ronda roda pela mesa.</li>
     <li>Se não fizeres <b>nenhuma mão</b> na ronda, levas <b>+10</b>.</li>
     <li><b>Fazer tudo</b> (todas as copas e a dama de paus): ficas com 0 e cada adversário leva <b>+20</b>.</li>
@@ -1239,7 +1239,7 @@ function renderGame(){
   else if(g.phase==='play'){
     if(mine){cls='me';stat='A tua vez';
       const fl=tips&&g.trick.length&&!myH.some(c=>st(c)===st(g.trick[0].c));
-      if(tips&&g.tricks===0&&(!g.trick.length||fl)&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· 1.ª mão: sem copas</small>';
+      if(tips&&g.tricks===0&&!g.trick.length&&myH.some(c=>st(c)==='H')&&myH.some(c=>st(c)!=='H'))stat+=' <small>· 1.ª mão: não sais a copas</small>';
       else if(fl)stat+=' <small>· não tens '+NAMES[st(g.trick[0].c)]+', deita o que quiseres</small>'}
     else stat='Vez de '+nm(g.turn)}
   else stat=g.over?'Fim da partida':'Fim da ronda';
