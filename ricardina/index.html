@@ -2,7 +2,7 @@
 <html lang="pt">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no,interactive-widget=resizes-content">
 <meta name="theme-color" content="#06261a">
 <meta name="color-scheme" content="dark">
 <meta name="darkreader-lock">
@@ -705,6 +705,24 @@ html,body{overscroll-behavior:none}
 .tg button.on{background:linear-gradient(135deg,#ffe27a,#FCB131);color:#3a2600;box-shadow:0 3px 0 #a86f00,0 0 14px rgba(252,177,49,.5)}
 .btn.gold{width:auto;margin:0 16px;background:linear-gradient(135deg,#ffe27a,#FCB131 60%,#e09a00);color:#3a2600;box-shadow:0 5px 0 #a86f00,inset 0 2px 0 rgba(255,255,255,.5);text-shadow:none}
 .btn.gold:active{box-shadow:0 1px 0 #a86f00}
+
+/* ===== sem zoom, sem scroll no jogo (Chrome/Brave/Firefox/Safari) ===== */
+html,body,button,.card,a,input{touch-action:manipulation}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html.ingame,html.ingame body{overflow:hidden;height:100%;position:fixed;inset:0;width:100%}
+@media not all and (orientation:landscape) and (max-height:600px){
+ #app.game{position:fixed;inset:0;margin:0 auto;height:var(--vh,100dvh)!important;width:100%;box-sizing:border-box}
+ #app.game .felt,#app.game .hand,#app.game .nav,#app.game .bar{touch-action:none}
+ #app.game .nav{padding-bottom:4px;gap:6px}
+ #app.game .nav .ttl b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+ #app.game .nav .ttl div{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ #app.game .nav .ttl{min-width:0}
+ #app.game .nav .ib{width:38px;height:38px}
+ #app.game .bar{margin-top:6px;min-height:30px}
+ #app.game .bar>*{white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:clamp(12px,3.6vw,16px)}
+ #app.game .hand{padding:10px 4px calc(var(--sab) + 22px);--cw:min(72px,calc((100vw - 24px)/6.2),calc(var(--vh,100dvh)*.095))}
+}
+@media (max-height:700px){.sheet .row,.sheet tr{padding-top:6px!important;padding-bottom:6px!important}}
 </style>
 </head>
 <body>
@@ -933,7 +951,7 @@ let clients=[];const subs=new Set();const lists={};const seen={};
 function connect(){
   if(typeof mqtt==='undefined')return;
   clients=BROKERS.map(u=>{let c;try{c=mqtt.connect(u,{clientId:'ric_'+me+'_'+Math.random().toString(36).slice(2,7),keepalive:20,reconnectPeriod:2500,connectTimeout:9000,clean:true})}catch(e){return null}
-    c.on('connect',()=>{for(const t of subs)c.subscribe(t,{qos:1});netUI()});
+    c.on('connect',()=>{for(const t of subs)c.subscribe(t,{qos:1});if(code&&!local)c.publish(rt('hb'),JSON.stringify({id:me}),{qos:0});netUI()});
     c.on('close',netUI);c.on('offline',netUI);c.on('error',()=>{});
     c.on('message',onMsg);return c}).filter(Boolean)}
 const online=()=>clients.some(c=>c.connected);
@@ -978,11 +996,13 @@ setInterval(()=>{musicSync();tensionUpdate();if(code&&!local&&online())pub(rt('h
 
 /* ================= navegação ================= */
 function goHome(){
+  if(!goHome.keep)ls.set('ric-room','');goHome.keep=false;
   if(code&&!local){unsub(rt('s'));unsub(rt('hb'))}
   tensionSet(null);clearTimeout(timer);clearTimeout(joinTimer);timerKey=null;room=null;code=null;local=false;wantSeat=false;prev=null;shownLast=null;sheet=null;view='home';
   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
   renderHome()}
 function enter(c){
+  ls.set('ric-room',c+'|'+Date.now());
   code=c;view='room';room=null;prev=null;shownLast=null;lastStatus=null;lobIds=null;
   try{history.replaceState(null,'','#'+c)}catch(e){}
   sub(rt('s'));sub(rt('hb'));pub(rt('hb'),{id:me},false)}
@@ -996,7 +1016,8 @@ function joinRoom(c){
   c=String(c||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c))return toast('O código tem 4 letras');
   if(!online())return toast('Sem ligação ao servidor');
   enter(c);wantSeat=true;renderWait('A entrar na sala '+c+'…');
-  clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(code===c&&!room){toast('Sala '+c+' não encontrada');goHome()}},10000)}
+  clearTimeout(joinTimer);joinTimer=setTimeout(()=>{if(code===c&&!room){if(!online()||joinRoom.tries++<1){freshNet();joinTimer=null;setTimeout(()=>{if(code===c&&!room)joinRoom(c)},1500);return}joinRoom.tries=0;toast('Sala '+c+' não encontrada');goHome()}},12000)}
+joinRoom.tries=0;
 function startSolo(){
   local=true;code='TREINO';view='room';
   const s=[{id:me,name:myName(),bot:false},...shuffle(BOTS.slice()).slice(0,3).map((n,i)=>({id:'bot'+i,name:n,bot:true}))];
@@ -1014,7 +1035,7 @@ function onRoom(){
   if(!local&&wantSeat&&room.status==='lobby'&&mySeat()<0&&Date.now()-seatTry>1200){
     const i=room.seats.findIndex(x=>!x.id);
     if(i>=0){seatTry=Date.now();const n=clone(room);n.seats[i]={id:me,name:myName(),bot:false};write(n);SFX.join();return}}
-  sounds();render();schedule();tensionUpdate()}
+  sounds();if(!document.hidden)render();schedule();tensionUpdate()}
 function runner(){if(local)return me;const s=seats();for(const x of s)if(x.id&&!x.bot&&alive(x.id))return x.id;return null}
 function schedule(){
   const g=room?.g;
@@ -1291,19 +1312,26 @@ function scoreSheet(g,s){
 
 /* ================= arranque ================= */
 connect();sub(T+'/list/+');
-const hc=(location.hash.slice(1)||'').toUpperCase();
+const lr=(ls.get('ric-room')||'').split('|'),hc=(location.hash.slice(1)||(Date.now()-(+lr[1]||0)<3*3600e3?lr[0]:'')||'').toUpperCase();
 if(/^[A-Z]{4}$/.test(hc)&&(ls.get('ric-nome')||'').trim()){
-  renderWait('A ligar…');let tries=0;const w=setInterval(()=>{if(online()){clearInterval(w);joinRoom(hc)}else if(++tries>40){clearInterval(w);renderHome();toast('Sem ligação ao servidor')}},250)}
+  renderWait('A voltar à mesa '+hc+'…');let tries=0;const w=setInterval(()=>{if(online()){clearInterval(w);joinRoom(hc)}else if(++tries>120){clearInterval(w);renderHome();toast('Sem ligação ao servidor')}},250)}
 else renderHome();
 let stale=false,staleT=null;
 function syncOk(){if(stale){stale=false;clearTimeout(staleT)}}
-function syncNow(){if(!code||local)return;stale=true;clearTimeout(staleT);staleT=setTimeout(()=>{stale=false},4000);
-  clients.forEach(c=>{try{if(!c.connected)c.reconnect();else{c.unsubscribe(rt('s'));c.subscribe(rt('s'),{qos:1})}}catch(e){}})}
+function syncNow(){if(!code||local)return;stale=true;clearTimeout(staleT);staleT=setTimeout(()=>{stale=false},9000);
+  clients.forEach(c=>{try{if(!c.connected){if(!c.reconnecting)c.reconnect()}else{c.unsubscribe(rt('s'));c.subscribe(rt('s'),{qos:1})}}catch(e){}})}
+function setVH(){const h=(window.visualViewport&&visualViewport.scale<=1.01?visualViewport.height:innerHeight)|0;document.documentElement.style.setProperty('--vh',h+'px')}
+setVH();addEventListener('resize',setVH);window.visualViewport&&visualViewport.addEventListener('resize',setVH);
+new MutationObserver(()=>document.documentElement.classList.toggle('ingame',$('app').classList.contains('game'))).observe($('app'),{attributes:true,attributeFilter:['class']});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+let lastTE=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTE<350&&document.documentElement.classList.contains('ingame'))e.preventDefault();lastTE=n},{passive:false});
+let hiddenAt=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hiddenAt=Date.now()});
+function freshNet(){clients.forEach(c=>{try{c.removeAllListeners('close');c.end(true)}catch(e){}});clients=[];connect()}
 function wake(){
   try{if(AC&&AC.state!=='running')AC.resume()}catch(e){}
   if(!room)return;
   if(room.g){prev=clone(room.g);shownLast=null;holdUntil=0;dealUntil=0;dealKey=room.g.hand+':'+room.g.scores.join(',')+':'+room.g.hist.length;prevTrick=[];burstShown=room.g.last?.id||null}
-  if(code&&!local){pub(rt('hb'),{id:me},false);syncNow()}
+  setVH();if(code&&!local){if(hiddenAt&&Date.now()-hiddenAt>2500)freshNet();pub(rt('hb'),{id:me},false);syncNow()}hiddenAt=0;
   if(view==='room')render();schedule()}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 addEventListener('pageshow',e=>{if(e.persisted)wake()});
