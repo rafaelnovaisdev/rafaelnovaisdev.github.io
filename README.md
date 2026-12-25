@@ -56,3 +56,31 @@ Respostas em português, curtas.
 8. Privacidade (RGPD), filtro de nomes, limites contra abusos, alertas de erro.
 9. Beta com amigos, depois lançamento público.
 10. Mais tarde: loja de extras (decidir pagamentos), lojas de apps.
+
+## Estrutura
+- `app/index.html` — a app (UI, sons, cliente). Marcadores `/*@RULES*/`, `/*@I18N*/`, `/*@CONFIG*/` são preenchidos pelo build.
+- `app/i18n.js` — traduções EN/ES (o código está em PT; traduz o ecrã).
+- `app/public/` — manifesto PWA, ícones, página de privacidade. `app/sw.js` — service worker.
+- `shared/rules.js` — regras e bots (usado pela app e pelo servidor).
+- `shared/room.js` — lógica da mesa (autoritativa no servidor).
+- `server/worker.js` — Cloudflare Worker + Durable Objects (`Table` por mesa, `MM` jogo rápido/lista) + D1 (ranking).
+- `server/schema.sql` — base de dados.
+- `tests/` — `npm test` (rápido, sem browser) + testes Playwright.
+
+## Comandos
+- `npm test` — regras e lógica da mesa.
+- `node build.mjs` — build modo antigo (MQTT público), para o site atual.
+- `RIC_SERVER=same node build.mjs` — build para o servidor próprio.
+- `npm run dev` — servidor local em http://127.0.0.1:8787 (antes: `npx wrangler d1 execute ricardina --local --file server/schema.sql`).
+
+## Deploy (quando houver conta Cloudflare)
+1. `npx wrangler login` (ou token `CLOUDFLARE_API_TOKEN`).
+2. `npx wrangler d1 create ricardina` → copiar o `database_id` para `wrangler.toml`.
+3. `npx wrangler d1 execute ricardina --remote --file server/schema.sql`.
+4. `npm run deploy` → fica em `https://ricardina.<conta>.workers.dev`.
+5. Domínio próprio: adicionar o domínio na Cloudflare e ligar ao Worker (Custom Domains).
+6. Automático: `.github/workflows/deploy.yml` (segredos `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`).
+
+## Estado (feito vs falta)
+Feito: servidor autoritativo (mãos escondidas, bots e temporizadores no servidor, reconectar e voltar ao lugar, bot substitui quem cai), jogo rápido, mesas públicas, ranking ELO (mundo + amigos) com penalização por abandono, reações, bots fácil/normal/difícil, PT/EN/ES, PWA, privacidade, registo de erros.
+Falta: deploy (conta Cloudflare), domínio, notificações push, lista de amigos com convites, login Google/Apple, loja de extras.

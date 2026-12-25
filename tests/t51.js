@@ -1,0 +1,10 @@
+const {chromium}=require('playwright');const URL='http://127.0.0.1:8787/';
+(async()=>{const b=await chromium.launch();const errs=[];
+const mk=async(name)=>{const c=await b.newContext({viewport:{width:390,height:844}});const p=await c.newPage();p.on('pageerror',e=>errs.push(name+e.message));await p.route(/fonts\./,r=>r.abort());await p.addInitScript(nm=>localStorage.setItem('ric-nome',nm),name);await p.goto(URL);return p};
+const a=await mk('Ana'),c=await mk('Carlos');
+await a.click('#quick');await a.waitForTimeout(800);await c.click('#quick');
+await a.waitForSelector('#share',{timeout:10000});await c.waitForSelector('#share',{timeout:10000});
+console.log('codes',await a.evaluate(()=>location.hash),await c.evaluate(()=>location.hash));
+const t0=Date.now();await a.waitForSelector('#hand .card',{timeout:40000});console.log('auto start s',((Date.now()-t0)/1000).toFixed(1));
+await a.screenshot({path:'qp.png'});
+console.log(JSON.stringify(await a.evaluate(()=>__ric.state().seats.map(x=>x.name+(x.bot?'*':'')))),errs);await b.close()})();

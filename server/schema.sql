@@ -1,0 +1,28 @@
+CREATE TABLE IF NOT EXISTS players(
+  pid TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  elo INTEGER NOT NULL DEFAULT 1200,
+  games INTEGER NOT NULL DEFAULT 0,
+  wins INTEGER NOT NULL DEFAULT 0,
+  ric INTEGER NOT NULL DEFAULT 0,
+  quits INTEGER NOT NULL DEFAULT 0,
+  created INTEGER,
+  last INTEGER
+);
+CREATE INDEX IF NOT EXISTS players_elo ON players(elo DESC);
+CREATE TABLE IF NOT EXISTS games(
+  id TEXT PRIMARY KEY,
+  code TEXT,
+  ended INTEGER,
+  target INTEGER,
+  data TEXT
+);
+CREATE TABLE IF NOT EXISTS game_players(
+  game_id TEXT NOT NULL,
+  pid TEXT NOT NULL,
+  place INTEGER,
+  score INTEGER,
+  delta INTEGER,
+  PRIMARY KEY(game_id,pid)
+);
+CREATE INDEX IF NOT EXISTS gp_pid ON game_players(pid);

@@ -1,0 +1,30 @@
+{
+  "name": "ricardina",
+  "version": "1.0.0",
+  "description": "Ricardina — jogo de cartas multijogador",
+  "main": "index.js",
+  "directories": {
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node tests/unit.test.mjs",
+    "build": "node build.mjs",
+    "dev": "RIC_SERVER=same node build.mjs && wrangler dev",
+    "deploy": "RIC_SERVER=same node build.mjs && wrangler deploy"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rafaelnovaisdev/rafaelnovaisdev.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/rafaelnovaisdev/rafaelnovaisdev.github.io/issues"
+  },
+  "homepage": "https://github.com/rafaelnovaisdev/rafaelnovaisdev.github.io#readme",
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "type": "module"
+}
