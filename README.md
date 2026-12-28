@@ -73,6 +73,11 @@ Respostas em português, curtas.
 - `RIC_SERVER=same node build.mjs` — build para o servidor próprio.
 - `npm run dev` — servidor local em http://127.0.0.1:8787 (antes: `npx wrangler d1 execute ricardina --local --file server/schema.sql`).
 
+## Regra de lançamento
+- **Não publicar nada do servidor novo no site atual.** A malta está a usar o site v1 (MQTT) e ele fica intocado.
+- O go-live é **um lançamento único (v2.0)**, já com login, depois de uma beta num endereço de teste.
+- Cada atualização fica registada em `NOTAS.md`, com o texto pronto a mandar no grupo de WhatsApp (grupo por criar).
+
 ## Deploy (quando houver conta Cloudflare)
 1. `npx wrangler login` (ou token `CLOUDFLARE_API_TOKEN`).
 2. `npx wrangler d1 create ricardina` → copiar o `database_id` para `wrangler.toml`.
